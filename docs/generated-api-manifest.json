@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-29T01:09:32.870Z",
+  "generatedAt": "2026-11-26T04:00:47.907Z",
   "layers": {
     "consumer": [
       {
@@ -122,9 +122,11 @@
           "deterministic-label-registry",
           "dkg",
           "dkg-enrichment",
+          "dkg-store",
           "doc-envelope",
           "git-utils",
           "index-meta",
+          "index-meta-store",
           "motion-content",
           "motion-workspace",
           "motion-workspace-client",
@@ -218,7 +220,8 @@
         "internalDeps": [
           "core",
           "decision-flow",
-          "index-meta"
+          "index-meta",
+          "index-meta-store"
         ]
       },
       {
@@ -288,6 +291,7 @@
           "bit-index",
           "demo-snapshot",
           "index-meta",
+          "index-meta-store",
           "permission-engine",
           "pino",
           "weighted-index"
@@ -314,6 +318,19 @@
         "docRef": "none",
         "internalDeps": [
           "doc-envelope"
+        ]
+      },
+      {
+        "id": "dkg-store",
+        "name": "dkg-store",
+        "version": "0.1.0",
+        "tier": "consumer",
+        "boundary": "dkg-system-root",
+        "docRef": "dkg-system-root",
+        "internalDeps": [
+          "core",
+          "dkg",
+          "index-meta-store"
         ]
       },
       {
@@ -365,7 +382,8 @@
         "docRef": "federated-connection-runtime",
         "internalDeps": [
           "federated-connection",
-          "index-meta"
+          "index-meta",
+          "index-meta-store"
         ]
       },
       {
@@ -379,6 +397,7 @@
           "core",
           "logger",
           "index-meta",
+          "index-meta-store",
           "index-meta-workers",
           "pino"
         ]
@@ -393,6 +412,18 @@
         "internalDeps": []
       },
       {
+        "id": "index-meta-store",
+        "name": "index-meta-store",
+        "version": "0.1.0",
+        "tier": "consumer",
+        "boundary": "index-meta-system",
+        "docRef": "index-meta-system",
+        "internalDeps": [
+          "index-meta",
+          "weighted-index"
+        ]
+      },
+      {
         "id": "index-meta-workers",
         "name": "index-meta-workers",
         "version": "0.1.0",
@@ -400,7 +431,8 @@
         "boundary": "index-meta-system",
         "docRef": "index-meta-system",
         "internalDeps": [
-          "index-meta"
+          "index-meta",
+          "index-meta-store"
         ]
       },
       {
@@ -417,7 +449,9 @@
           "otel",
           "registry-client",
           "store",
+          "dkg-store",
           "index-meta",
+          "index-meta-store",
           "pino"
         ]
       },
@@ -432,6 +466,7 @@
           "core",
           "logger",
           "index-meta",
+          "index-meta-store",
           "motion-workspace"
         ]
       },
@@ -490,7 +525,8 @@
         "docRef": "persistence-system-root",
         "internalDeps": [
           "core",
-          "index-meta"
+          "index-meta",
+          "index-meta-store"
         ]
       },
       {
@@ -518,6 +554,7 @@
         "internalDeps": [
           "demo-snapshot",
           "index-meta",
+          "index-meta-store",
           "permission-engine"
         ]
       },
@@ -538,7 +575,8 @@
         "boundary": "shared-utility-group",
         "docRef": "shared-utility-group",
         "internalDeps": [
-          "index-meta"
+          "index-meta",
+          "index-meta-store"
         ]
       },
       {
@@ -552,6 +590,7 @@
           "core",
           "logger",
           "index-meta",
+          "index-meta-store",
           "index-meta-workers",
           "pino"
         ]
@@ -582,7 +621,9 @@
           "logger",
           "otel",
           "definition-catalog",
+          "dkg-store",
           "index-meta",
+          "index-meta-store",
           "operational-ontology",
           "pino",
           "pipe-store-sqlite",
@@ -624,7 +665,8 @@
         "docRef": "none",
         "internalDeps": [
           "core",
-          "index-meta"
+          "index-meta",
+          "index-meta-store"
         ]
       },
       {
@@ -689,6 +731,7 @@
         "docRef": "test-scenario-store",
         "internalDeps": [
           "index-meta",
+          "index-meta-store",
           "test-types"
         ]
       },
@@ -1113,7 +1156,6 @@
         "docRef": "dkg-system-root",
         "internalDeps": [
           "core",
-          "index-meta",
           "spec-schema",
           "spec-transition",
           "weighted-index"
@@ -1200,7 +1242,6 @@
         "internalDeps": [
           "core",
           "dkg",
-          "index-meta",
           "spec-schema",
           "spec-transition",
           "weighted-index"
@@ -1232,7 +1273,8 @@
         "boundary": "spec-engine-system",
         "docRef": "spec-engine-system",
         "internalDeps": [
-          "core"
+          "core",
+          "weighted-index"
         ]
       },
       {
