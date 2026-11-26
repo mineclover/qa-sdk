@@ -768,3 +768,32 @@ export {
   resolveVerdictEvidencePin,
   resolveGateRunEvidencePin,
 } from './evidence-pin/evidence-pin-read-view.js';
+
+export type {
+  ObservationDimensionWire,
+  ExecutionStatusWire,
+  EvidenceAssuranceLevelWire,
+  ConformanceVerdictWire,
+  EgressRoleWire,
+  TransformStateWire,
+  ImplementationRefWire,
+  ObservedInputWire,
+  ObservedOutputWire,
+  ObservedStorageEffectWire,
+  ObservedEventWire,
+  ObservedTransitionWire,
+  RuntimeObservationPayloadWire,
+  ProtocolEnvelopeWire,
+  BridgeBlockReasonStatus,
+  RuntimeObservationBridgeInput,
+  RuntimeObservationBridgeResult,
+  ControlPlaneProjectionInput,
+  ControlPlaneProjection,
+} from './evidence-pin/runtime-observation-bridge.js';
+export {
+  EVIDENCE_FLOW_SCHEMA_VERSION,
+  EVIDENCE_FLOW_SEMANTICS_VERSION,
+  mapVerdictToExecutionStatus,
+  buildRuntimeObservationEnvelope,
+  deriveControlPlaneProjection,
+} from './evidence-pin/runtime-observation-bridge.js';
