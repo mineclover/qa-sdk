@@ -18,6 +18,8 @@
 
 import { CoordError, IndexRangeError, ShapeError } from './errors.js';
 
+const MAX_INT64 = 0x7fff_ffff_ffff_ffffn;
+
 export class WeightedIndexBig {
   readonly shape: readonly bigint[];
   readonly labels: readonly string[];
@@ -78,6 +80,11 @@ export class WeightedIndexBig {
 
   /** 배치 정변환: 좌표 배열 → BigInt64Array. 경계 검사 포함. */
   encodeBatch(coords: readonly bigint[][]): BigInt64Array {
+    if (this.size - 1n > MAX_INT64) {
+      throw new IndexRangeError(
+        `size (${this.size}) exceeds signed BigInt64Array range (max index ${MAX_INT64})`,
+      );
+    }
     const n = coords.length;
     const out = new BigInt64Array(n);
     for (let i = 0; i < n; i++) {

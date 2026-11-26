@@ -83,6 +83,8 @@ import type { VersionedIndex } from './prefix-registry.js';
 export interface PartialBinder {
   /** 고정된 라벨과 값. */
   readonly bound: Readonly<Record<string, EntityId>>;
+  /** 고정 차원 기여분(base) 캐시. */
+  readonly baseOffset: number;
   /** 아직 바인딩되지 않은(자유) 라벨 목록. */
   readonly free: readonly string[];
   /** prefix 이름. */
@@ -138,25 +140,41 @@ export function createBinder(
     }
   }
 
-  const freeLabels = allLabels.filter((l) => !boundKeys.has(l));
+  const wi = codec.getIndex(prefix, v);
+  let baseOffset = 0;
+  const freeLabels: string[] = [];
+  const freeEntries: Array<{ readonly label: string; readonly stride: number }> = [];
+
+  for (let i = 0; i < allLabels.length; i++) {
+    const label = allLabels[i];
+    const stride = wi.strides[i];
+    if (boundKeys.has(label)) {
+      const idx = codec.resolveLabelIndex(prefix, label, fixed[label], v);
+      baseOffset += (idx - 1) * stride;
+    } else {
+      freeLabels.push(label);
+      freeEntries.push({ label, stride });
+    }
+  }
 
   function _resolve(remaining: Record<string, EntityId>): VersionedIndex {
-    for (const label of freeLabels) {
-      if (remaining[label] === undefined) {
+    let id = baseOffset;
+    for (const entry of freeEntries) {
+      const entityId = remaining[entry.label];
+      if (entityId === undefined) {
         throw new RangeError(
-          `Missing label "${label}" in resolve(). Expected: [${freeLabels.join(', ')}]`,
+          `Missing label "${entry.label}" in resolve(). Expected: [${freeLabels.join(', ')}]`,
         );
       }
+      const idx = codec.resolveLabelIndex(prefix, entry.label, entityId, v);
+      id += (idx - 1) * entry.stride;
     }
-    const merged: Record<string, EntityId> = { ...fixed };
-    for (const label of freeLabels) {
-      merged[label] = remaining[label];
-    }
-    return codec.encodeFromIds(prefix, merged, v);
+    return { prefix, v, id };
   }
 
   return {
     bound: { ...fixed },
+    baseOffset,
     free: freeLabels,
     prefix,
     version: v,

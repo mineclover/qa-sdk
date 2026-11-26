@@ -279,6 +279,19 @@ export {
 
 // ── core-analysis (구조적 분석) ───────────────────────────
 export type {
+  RelationEdge,
+  RawRelationEdge,
+  TypedRelationGraph,
+} from './relation-graph.js';
+export {
+  popcount32,
+  popcountRow,
+  createTypedRelationGraph,
+  projectFlowRelationGraph,
+  composeBoolean,
+  computeCoOccurrenceMatrix,
+} from './relation-graph.js';
+export type {
   GateProfile,
   CausalEdge,
   ImpactAnalysis,
@@ -361,8 +374,26 @@ export {
   summarizeDecisionOutcome,
 } from './narrative.js';
 
-// ── orthogonality (직교성 검증) ──────────────────────────
-export type { OrthogonalityResult, ObservedPair, PairExtractor } from './orthogonality.js';
+// ── orthogonality (관측 추출, 분할표, 직교성 검증) ────────
+export type {
+  ObservationUnit,
+  ObservationRecord,
+  ExtractionSummary,
+} from './observation-extractor.js';
+export {
+  extractPhaseEvidenceObservations,
+  extractEvidenceConfidenceObservations,
+} from './observation-extractor.js';
+export type { ContingencyTable, ContingencyTableOptions } from './contingency-table.js';
+export { buildContingencyTable, getCellCount } from './contingency-table.js';
+export type {
+  OrthogonalityStatus,
+  EvaluatedOrthogonalityResult,
+  NonEvaluableOrthogonalityResult,
+  OrthogonalityResult,
+  ObservedPair,
+  PairExtractor,
+} from './orthogonality.js';
 export {
   checkOrthogonality,
   extractPhaseEvidencePairs,

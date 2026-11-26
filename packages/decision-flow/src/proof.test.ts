@@ -332,6 +332,8 @@ describe('서사 5: 직교성 검증 — 축이 서로 독립적임을 데이터
     const result = checkOrthogonality('cognitive_phase', 'evidence_kind', pairs);
 
     // 다양한 조합이므로 직교성 유지
+    expect(result.status).toBe('evaluated');
+    if (result.status !== 'evaluated') throw new Error('expected evaluated result');
     expect(result.isOrthogonal).toBe(true);
     expect(result.cramersV).toBeLessThan(0.3);
     expect(result.warning).toBeUndefined();
@@ -368,6 +370,8 @@ describe('서사 5: 직교성 검증 — 축이 서로 독립적임을 데이터
     const result = checkOrthogonality('cognitive_phase', 'evidence_kind', pairs);
 
     // phase마다 evidence가 고정 → 직교성 위반
+    expect(result.status).toBe('evaluated');
+    if (result.status !== 'evaluated') throw new Error('expected evaluated result');
     expect(result.cramersV).toBeGreaterThan(0.7);
     expect(result.isOrthogonal).toBe(false);
     expect(result.warning).toBeDefined();

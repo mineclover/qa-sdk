@@ -264,8 +264,52 @@ export class WeightedIndex {
     return out;
   }
 
-  /** Flat 배치 정변환: row-major Float64Array → Float64Array. zero-copy. */
+  /** Flat 배치 정변환: row-major Float64Array → Float64Array. 경계 검사 포함. */
   encodeBatchFlat(coordsBuf: Float64Array, itemCount: number): Float64Array {
+    const d = this.shape.length;
+    if (coordsBuf.length !== itemCount * d) {
+      throw new BufferError(
+        `coordsBuf length (${coordsBuf.length}) must equal itemCount * dims (${itemCount} * ${d} = ${itemCount * d})`,
+      );
+    }
+    const w = this._weightsBuf;
+    const out = new Float64Array(itemCount);
+    for (let i = 0; i < itemCount; i++) {
+      const base = i * d;
+      let index = 0;
+      for (let j = 0; j < d; j++) {
+        const x = coordsBuf[base + j];
+        if (!Number.isInteger(x) || x < 1 || x > this.shape[j]) {
+          throw new CoordError(
+            `coords[${i}][${j}] (label: "${this.labels[j]}") must be in [1, ${this.shape[j]}], got ${x}`,
+          );
+        }
+        index += (x - 1) * w[j];
+      }
+      out[i] = index;
+    }
+    return out;
+  }
+
+  /** Flat 배치 역변환: Float64Array → row-major Float64Array. 경계 검사 포함. */
+  decodeBatchFlat(addrsBuf: Float64Array, itemCount: number): Float64Array {
+    if (addrsBuf.length !== itemCount) {
+      throw new BufferError(
+        `addrsBuf length (${addrsBuf.length}) must equal itemCount (${itemCount})`,
+      );
+    }
+    const d = this.shape.length;
+    const out = new Float64Array(itemCount * d);
+    for (let i = 0; i < itemCount; i++) {
+      const addr = addrsBuf[i];
+      this._validateIndex(addr);
+      this._decodeCoreFlat(addr, out, i * d);
+    }
+    return out;
+  }
+
+  /** Flat 배치 정변환 (좌표 경계 검사 없음). hot-path 전용. */
+  encodeBatchFlatUnsafe(coordsBuf: Float64Array, itemCount: number): Float64Array {
     const d = this.shape.length;
     if (coordsBuf.length !== itemCount * d) {
       throw new BufferError(
@@ -285,8 +329,8 @@ export class WeightedIndex {
     return out;
   }
 
-  /** Flat 배치 역변환: Float64Array → row-major Float64Array. zero-copy. */
-  decodeBatchFlat(addrsBuf: Float64Array, itemCount: number): Float64Array {
+  /** Flat 배치 역변환 (인덱스 경계 검사 없음). hot-path 전용. */
+  decodeBatchFlatUnsafe(addrsBuf: Float64Array, itemCount: number): Float64Array {
     if (addrsBuf.length !== itemCount) {
       throw new BufferError(
         `addrsBuf length (${addrsBuf.length}) must equal itemCount (${itemCount})`,

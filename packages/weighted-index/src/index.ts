@@ -26,6 +26,17 @@ export type {
 export { WeightedIndex } from './math/weighted-index.js';
 export { WeightedIndexBig } from './math/weighted-index-big.js';
 export {
+  encodeStateRecord,
+  decodeStateAddress,
+  checkFiniteStateModel,
+  type StateAxisSpec,
+  type FiniteStateRecord,
+  type FiniteTransitionRule,
+  type FiniteStateModelSpec,
+  type CounterexampleStep,
+  type FiniteModelCheckResult,
+} from './math/finite-state-model.js';
+export {
   calcWeightsBig,
   calcAddressRangesBig,
   mergeRangesBig,

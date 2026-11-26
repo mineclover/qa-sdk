@@ -65,6 +65,17 @@ export {
 // ── 인덱스 클래스 ───────────────────────────────────────────────────────────
 export { WeightedIndex } from './weighted-index.js';
 export { WeightedIndexBig } from './weighted-index-big.js';
+export {
+  encodeStateRecord,
+  decodeStateAddress,
+  checkFiniteStateModel,
+  type StateAxisSpec,
+  type FiniteStateRecord,
+  type FiniteTransitionRule,
+  type FiniteStateModelSpec,
+  type CounterexampleStep,
+  type FiniteModelCheckResult,
+} from './finite-state-model.js';
 
 // ── 비트마스크 ──────────────────────────────────────────────────────────────
 export {

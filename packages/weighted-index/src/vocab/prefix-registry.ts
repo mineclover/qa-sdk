@@ -139,6 +139,17 @@ export class PrefixCodec {
     return this._getWeightedIndex(prefix, version ?? this.getCurrentVersion(prefix));
   }
 
+  /** 특정 prefix/label에 대한 entityId의 1-based 좌표 인덱스를 조회한다. */
+  resolveLabelIndex(prefix: string, label: string, entityId: EntityId, version?: string): number {
+    const v = version ?? this.getCurrentVersion(prefix);
+    const pv = this._getPrefixVersion(prefix, v);
+    const labelVer = pv.labelVersions[label];
+    if (labelVer === undefined) {
+      throw new CoordError(`Unknown label "${label}" for prefix "${prefix}"`);
+    }
+    return this.labelReg._getIndexRaw(label, labelVer, entityId);
+  }
+
   // ── 인코딩 ──────────────────────────────────────────────────────────────
 
   /** 좌표 배열(raw 1-based index) → VersionedIndex. */

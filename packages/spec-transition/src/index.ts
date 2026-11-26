@@ -66,6 +66,15 @@ export type { TransitionResult, TransitionEvent } from './transition-engine.js';
 // ── Decode Adapter ───────────────────────────────────────
 export { decodeAddressContext } from './decode-adapter.js';
 
+// ── Finite State Model Verification ──────────────────────
+export {
+  UNSET_AXIS_VALUE,
+  buildTransitionStateModel,
+  verifyTransitionSpecs,
+  type TransitionModelAxis,
+  type BuildTransitionStateModelInput,
+} from './transition-state-model.js';
+
 // ── Demo Specs ───────────────────────────────────────────
 export {
   CART_CHECKOUT_SPEC,

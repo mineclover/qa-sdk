@@ -4,22 +4,26 @@
 /**
  * PathMatcher 기반 매칭 엔진.
  *
- * SpecGraph + RuntimeGraph를 PipeGraph + RunResult로 변환하여
- * matchPath를 호출하고, 결과를 MatchResult로 역변환한다.
+ * candidate-graph → bipartite-assigner → diagnostic-selector 파이프라인으로
+ * SpecGraph + RuntimeGraph를 PipeGraph + RunResult로 변환해 matchPath를 호출하고,
+ * 결과를 MatchResult로 역변환한다.
  */
 
 import type {
-  SpecGraph,
-  RuntimeGraph,
+  ExecutedStep,
   MatchResult,
-  StepMatch,
   OrderingViolation,
+  PipeGraph,
+  RunResult,
+  RuntimeGraph,
   RuntimeNode,
+  SpecGraph,
+  StepMatch,
 } from '@qa-sdk/core';
-import type { PipeGraph } from '@qa-sdk/core';
-import type { RunResult, ExecutedStep } from '@qa-sdk/core';
 import { matchPath } from '@qa-sdk/core';
-import { evaluateConstraints } from './constraint-evaluator.js';
+import { buildCandidateGraph } from './candidate-graph.js';
+import { assignBipartite } from './bipartite-assigner.js';
+import { selectFailureDiagnostics } from './diagnostic-selector.js';
 
 // ── 공개 API ──────────────────────────────────────────
 
@@ -43,14 +47,13 @@ export function matchViaPathMatcher(spec: SpecGraph, runtime: RuntimeGraph): Mat
   const { pipeGraph, runResult, stepNodeMap, constraintResultMap } = adaptInputs(spec, runtime);
 
   const pathMatch = matchPath(runResult, pipeGraph);
+  const errorPipeIds = new Set(pathMatch.errorSteps.map((s) => s.pipeId));
+  const missingPipeIds = new Set(pathMatch.missingPipes);
 
-  // step_matches 구성
   const stepMatches: StepMatch[] = spec.nodes.map((specNode) => {
     const nodeId = stepNodeMap.get(specNode.step_id);
-    const isError = pathMatch.errorSteps.some((s) => s.pipeId === specNode.step_id);
-    const isMissing = pathMatch.missingPipes.includes(specNode.step_id);
 
-    if (isError) {
+    if (errorPipeIds.has(specNode.step_id)) {
       return {
         step_id: specNode.step_id,
         matched_node_id: nodeId,
@@ -59,7 +62,7 @@ export function matchViaPathMatcher(spec: SpecGraph, runtime: RuntimeGraph): Mat
       };
     }
 
-    if (!isMissing && nodeId) {
+    if (!missingPipeIds.has(specNode.step_id) && nodeId) {
       return {
         step_id: specNode.step_id,
         matched_node_id: nodeId,
@@ -68,7 +71,6 @@ export function matchViaPathMatcher(spec: SpecGraph, runtime: RuntimeGraph): Mat
       };
     }
 
-    // 매칭 없음 (missing)
     return {
       step_id: specNode.step_id,
       verdict: (specNode.required ? 'fail' : 'warn') as 'fail' | 'warn',
@@ -126,53 +128,35 @@ function adaptInputs(spec: SpecGraph, runtime: RuntimeGraph): AdaptResult {
     entryPipeId: spec.nodes[0]?.step_id ?? '',
   };
 
-  // RuntimeGraph → RunResult: event_key 기반 매칭
-  const matchedNodeIds = new Set<string>();
+  const graph = buildCandidateGraph(spec, runtime);
+  const assignment = assignBipartite(graph);
+  const diagnostics = selectFailureDiagnostics(graph, assignment);
+
   const executedSteps: ExecutedStep[] = [];
   const stepNodeMap = new Map<string, string>();
   const constraintResultMap = new Map<string, StepMatch['constraint_results']>();
 
-  for (const specNode of spec.nodes) {
-    const candidates = runtime.nodes.filter((n) => {
-      if (matchedNodeIds.has(n.id)) return false;
-      if (n.event_key !== specNode.event_key) return false;
-      if (specNode.event_version && n.event_version !== specNode.event_version) return false;
-      if (specNode.source && n.service_name !== specNode.source) return false;
-      if (specNode.record_kind && n.record_kind !== specNode.record_kind) return false;
-      return true;
-    });
+  for (let sIdx = 0; sIdx < spec.nodes.length; sIdx++) {
+    const specNode = spec.nodes[sIdx];
+    const rIdx = assignment.matchSpecToRuntime[sIdx];
 
-    let firstFailed: { nodeId: string; results: StepMatch['constraint_results'] } | null = null;
-
-    for (const candidate of candidates) {
-      if (!specNode.constraints || specNode.constraints.length === 0) {
-        matchedNodeIds.add(candidate.id);
-        stepNodeMap.set(specNode.step_id, candidate.id);
-        executedSteps.push(buildStep(specNode.step_id, candidate, 'ok'));
-        break;
-      }
-
-      const results = evaluateConstraints(specNode.constraints, candidate);
-      if (results.every((r) => r.passed)) {
-        matchedNodeIds.add(candidate.id);
-        stepNodeMap.set(specNode.step_id, candidate.id);
+    if (rIdx !== -1) {
+      const runtimeNode = runtime.nodes[rIdx];
+      stepNodeMap.set(specNode.step_id, runtimeNode.id);
+      const results = graph.validConstraintResults[sIdx].get(rIdx);
+      if (results && results.length > 0) {
         constraintResultMap.set(specNode.step_id, results);
-        executedSteps.push(buildStep(specNode.step_id, candidate, 'ok'));
-        break;
       }
-
-      if (!firstFailed) {
-        firstFailed = { nodeId: candidate.id, results };
-      }
+      executedSteps.push(buildStep(specNode.step_id, runtimeNode, 'ok'));
+      continue;
     }
 
-    // constraint 실패 케이스: error step으로 포함 (PathMatcher가 fail 판정)
-    if (!stepNodeMap.has(specNode.step_id) && firstFailed) {
-      const node = runtime.nodes.find((n) => n.id === firstFailed!.nodeId)!;
-      matchedNodeIds.add(firstFailed.nodeId);
-      stepNodeMap.set(specNode.step_id, firstFailed.nodeId);
-      constraintResultMap.set(specNode.step_id, firstFailed.results);
-      const errorStep = buildStep(specNode.step_id, node, 'error');
+    const diag = diagnostics.get(sIdx);
+    if (diag) {
+      const runtimeNode = runtime.nodes[diag.runtimeIndex];
+      stepNodeMap.set(specNode.step_id, runtimeNode.id);
+      constraintResultMap.set(specNode.step_id, diag.constraintResults);
+      const errorStep = buildStep(specNode.step_id, runtimeNode, 'error');
       errorStep.error = {
         code: 'CONSTRAINT_FAIL',
         message: 'constraint evaluation failed',
@@ -180,7 +164,7 @@ function adaptInputs(spec: SpecGraph, runtime: RuntimeGraph): AdaptResult {
       };
       executedSteps.push(errorStep);
     }
-    // 후보 없음 → executedSteps 미포함 → PathMatcher가 missingPipes로 탐지
+    // 유효 할당과 실패 진단 모두 없는 경우 executedSteps 미포함 → PathMatcher가 missingPipes로 탐지
   }
 
   const runResult: RunResult = {
@@ -218,10 +202,15 @@ function detectOrderingViolations(
   stepMatches: StepMatch[],
   runtime: RuntimeGraph,
 ): OrderingViolation[] {
+  const runtimeById = new Map<string, RuntimeNode>();
+  for (const node of runtime.nodes) {
+    runtimeById.set(node.id, node);
+  }
+
   const nodeByStepId = new Map<string, RuntimeNode>();
   for (const sm of stepMatches) {
     if (!sm.matched_node_id) continue;
-    const node = runtime.nodes.find((n) => n.id === sm.matched_node_id);
+    const node = runtimeById.get(sm.matched_node_id);
     if (node) nodeByStepId.set(sm.step_id, node);
   }
 

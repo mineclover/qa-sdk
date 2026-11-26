@@ -742,3 +742,29 @@ export {
   encodeResponse,
   encodeHeartbeat,
 } from './debug/debug-protocol.js';
+
+// ═══════════════════════════════════════════════════════
+// Evidence Pin Read-View (#15, #16)
+// ═══════════════════════════════════════════════════════
+
+export type {
+  PinResolutionStatus,
+  ExternalAuthorityStatus,
+  SemanticInputRef,
+  SemanticPinResolution,
+  VerdictReadPort,
+  ScenarioVersionReadPort,
+  GateRunReadEntry,
+  GateRunReadPort,
+  PinAuthorizer,
+  VerdictEvidencePinRequest,
+  VerdictEvidencePinResult,
+  GateRunEvidencePinRequest,
+  GateRunEvidencePinResult,
+} from './evidence-pin/evidence-pin-read-view.js';
+export {
+  resolveSemanticInputPin,
+  computeVerdictDigest,
+  resolveVerdictEvidencePin,
+  resolveGateRunEvidencePin,
+} from './evidence-pin/evidence-pin-read-view.js';

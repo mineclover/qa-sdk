@@ -1,6 +1,6 @@
 // @def.boundary df-analysis-group
 /**
- * 코어 분석 — 의사결정 플로우의 구조적 분석
+ * 코어 분석 — TypedRelationGraph 기반 의사결정 플로우 구조 분석
  *
  * 핵심 질문 3가지를 답한다:
  * 1. 어떤 gate가 코어인가? (구조적 영향도)
@@ -15,6 +15,7 @@ import type {
   GateSelection,
   GateWeight,
 } from './types.js';
+import { popcountRow, projectFlowRelationGraph } from './relation-graph.js';
 
 // ─── 코어 게이트 식별 ────────────────────────────────────
 
@@ -43,56 +44,18 @@ export interface GateProfile {
  */
 export function analyzeGateStructure(schema: FlowSchema): GateProfile[] {
   const gates = schema.gates;
-  const gateMap = new Map(gates.map((g) => [g.id, g]));
-
-  // 정방향 인접 리스트 (gate → 영향받는 gates)
-  const forwardEdges = new Map<string, string[]>();
-  // 역방향 인접 리스트 (gate → 이 gate에 의존하는 gates)
-  const reverseEdges = new Map<string, string[]>();
-
-  for (const gate of gates) {
-    forwardEdges.set(gate.id, []);
-    reverseEdges.set(gate.id, []);
-  }
-
-  for (const gate of gates) {
-    if (!gate.affects) continue;
-    for (const dep of gate.affects) {
-      if (gateMap.has(dep.gateId)) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- initialized above for all gates
-        forwardEdges.get(gate.id)!.push(dep.gateId);
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- initialized above for all gates
-        reverseEdges.get(dep.gateId)!.push(gate.id);
-      }
-    }
-  }
-
-  // 전이적 도달 가능성 (BFS)
-  function transitiveReach(startId: string): Set<string> {
-    const visited = new Set<string>();
-    const queue = [startId];
-    while (queue.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- loop guard ensures queue is non-empty
-      const current = queue.shift()!;
-      for (const next of forwardEdges.get(current) ?? []) {
-        if (!visited.has(next)) {
-          visited.add(next);
-          queue.push(next);
-        }
-      }
-    }
-    return visited;
-  }
+  const graph = projectFlowRelationGraph(schema);
+  const direct = graph.directMask();
+  const reverse = graph.reverseMask();
+  const closure = graph.transitiveClosure();
 
   return gates
-    .map((gate) => {
+    .map((gate, idx) => {
       const weight = gate.weight ?? 'tactical';
-      const directImpact = forwardEdges.get(gate.id)?.length ?? 0;
-      const transitive = transitiveReach(gate.id);
-      const transitiveImpact = transitive.size;
-      const dependents = reverseEdges.get(gate.id)?.length ?? 0;
+      const directImpact = popcountRow(direct, idx, graph.wordsPerRow);
+      const transitiveImpact = popcountRow(closure, idx, graph.wordsPerRow);
+      const dependents = popcountRow(reverse, idx, graph.wordsPerRow);
 
-      // 코어 점수 산출
       const weightScore = weight === 'core' ? 10 : weight === 'structural' ? 5 : 1;
       const coreScore = weightScore + transitiveImpact * 3 + directImpact * 2 - dependents;
 
@@ -133,22 +96,24 @@ export function extractCausalGraph(schema: FlowSchema): {
   readonly roots: readonly string[]; // 의존 없는 gate (루트 결정)
   readonly leaves: readonly string[]; // 누구에게도 영향 안 주는 gate
 } {
-  const edges: CausalEdge[] = [];
-  const hasIncoming = new Set<string>();
-  const hasOutgoing = new Set<string>();
+  const graph = projectFlowRelationGraph(schema);
+  const direct = graph.directMask();
+  const reverse = graph.reverseMask();
 
-  for (const gate of schema.gates) {
-    if (!gate.affects) continue;
-    for (const dep of gate.affects) {
-      edges.push({ from: gate.id, to: dep.gateId, kind: dep.kind });
-      hasOutgoing.add(gate.id);
-      hasIncoming.add(dep.gateId);
-    }
+  const edges: CausalEdge[] = graph.edges.map((e) => ({
+    from: graph.nodeIds[e.from],
+    to: graph.nodeIds[e.to],
+    kind: e.kind,
+  }));
+
+  const roots: string[] = [];
+  const leaves: string[] = [];
+  for (let idx = 0; idx < graph.nodeIds.length; idx++) {
+    const outCount = popcountRow(direct, idx, graph.wordsPerRow);
+    const inCount = popcountRow(reverse, idx, graph.wordsPerRow);
+    if (inCount === 0 && outCount > 0) roots.push(graph.nodeIds[idx]);
+    if (outCount === 0) leaves.push(graph.nodeIds[idx]);
   }
-
-  const allIds = schema.gates.map((g) => g.id);
-  const roots = allIds.filter((id) => !hasIncoming.has(id) && hasOutgoing.has(id));
-  const leaves = allIds.filter((id) => !hasOutgoing.has(id));
 
   return { edges, roots, leaves };
 }
@@ -172,47 +137,21 @@ export interface ImpactAnalysis {
 /**
  * 특정 gate를 변경했을 때 무엇이 무효화되는지 분석한다.
  *
- * invalidates 엣지를 따라 전이적으로 추적.
- * constrains/enables 엣지는 직접 영향만 보고.
+ * invalidates 엣지를 따라 전이적으로 추적하고,
+ * constrains/enables 엣지는 무효화 범위에 포함하지 않는다.
  */
 export function analyzeImpact(schema: FlowSchema, changedGateId: string): ImpactAnalysis {
   const gateMap = new Map(schema.gates.map((g) => [g.id, g]));
-  const gate = gateMap.get(changedGateId);
-  if (!gate) throw new Error(`gate "${changedGateId}" not found`);
-
-  // 직접 영향
-  const directlyInvalidated = (gate.affects ?? [])
-    .filter((d) => d.kind === 'invalidates')
-    .map((d) => d.gateId)
-    .filter((id) => gateMap.has(id));
-
-  // 전이적 추적 (invalidates 체인)
-  const transitiveSet = new Set<string>();
-  const queue = [...directlyInvalidated];
-  while (queue.length > 0) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- loop guard ensures queue is non-empty
-    const current = queue.shift()!;
-    if (transitiveSet.has(current)) continue;
-    transitiveSet.add(current);
-    const g = gateMap.get(current);
-    if (g?.affects) {
-      for (const dep of g.affects) {
-        if (dep.kind === 'invalidates' && !transitiveSet.has(dep.gateId)) {
-          queue.push(dep.gateId);
-        }
-      }
-    }
+  if (!gateMap.has(changedGateId)) {
+    throw new Error(`gate "${changedGateId}" not found`);
   }
 
-  // constrains/enables는 직접 영향만
-  const _constrainsOrEnables = (gate.affects ?? [])
-    .filter((d) => d.kind !== 'invalidates')
-    .map((d) => d.gateId)
-    .filter((id) => gateMap.has(id));
+  const graph = projectFlowRelationGraph(schema);
+  const directlyInvalidated = graph.directTargets(changedGateId, ['invalidates']);
+  const allInvalidated = graph.reachableFrom(changedGateId, ['invalidates']);
+  const directSet = new Set(directlyInvalidated);
+  const transitivelyInvalidated = allInvalidated.filter((id) => !directSet.has(id));
 
-  const allInvalidated = [...new Set([...directlyInvalidated, ...transitiveSet])];
-
-  // weight 분포
   const impactedWeights: Record<GateWeight, number> = { core: 0, structural: 0, tactical: 0 };
   for (const id of allInvalidated) {
     const w = gateMap.get(id)?.weight ?? 'tactical';
@@ -226,7 +165,7 @@ export function analyzeImpact(schema: FlowSchema, changedGateId: string): Impact
   return {
     changedGate: changedGateId,
     directlyInvalidated,
-    transitivelyInvalidated: [...transitiveSet].filter((id) => !directlyInvalidated.includes(id)),
+    transitivelyInvalidated,
     impactedWeights,
     invalidatesCore,
   };
@@ -258,24 +197,16 @@ export interface PivotPoint {
 
 /**
  * 완료된 FlowInstance에서 코어 결정 추적을 수행한다.
- *
- * 코어 gate의 선택만 추출하고,
- * 각 코어 선택이 배제한 대안과 영향 범위를 기록한다.
  */
 export function traceCorePath(schema: FlowSchema, instance: FlowInstance): CoreDecisionTrace {
   const gateMap = new Map(schema.gates.map((g) => [g.id, g]));
   const profiles = analyzeGateStructure(schema);
+  const profileById = new Map(profiles.map((p) => [p.gateId, p]));
   const coreIds = new Set(identifyCoreGates(profiles).map((p) => p.gateId));
 
   const coreSelections = instance.selections.filter((s) => coreIds.has(s.gateId));
+  const causalChain = coreSelections.map((sel) => `${sel.gateId}=${sel.branchId}`);
 
-  // 인과 체인 구성
-  const causalChain: string[] = [];
-  for (const sel of coreSelections) {
-    causalChain.push(`${sel.gateId}=${sel.branchId}`);
-  }
-
-  // pivot points
   const pivotPoints: PivotPoint[] = [];
   for (const sel of coreSelections) {
     const gate = gateMap.get(sel.gateId);
@@ -292,9 +223,10 @@ export function traceCorePath(schema: FlowSchema, instance: FlowInstance): CoreD
     if (gate.weight === 'core') {
       reason = `명시적 코어 gate — ${excludedBranches}개 대안 배제, ${downstreamImpact}개 후속 영향`;
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- profiles derived from same schema, gate guaranteed to exist
-      const profile = profiles.find((p) => p.gateId === sel.gateId)!;
-      reason = `구조 점수 ${profile.coreScore} — 전이 영향 ${profile.transitiveImpact}개 gate`;
+      const profile = profileById.get(sel.gateId);
+      const score = profile?.coreScore ?? 0;
+      const trans = profile?.transitiveImpact ?? 0;
+      reason = `구조 점수 ${score} — 전이 영향 ${trans}개 gate`;
     }
 
     pivotPoints.push({
