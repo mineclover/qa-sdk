@@ -73,6 +73,7 @@ qa-sdk를 하나의 거대한 제품 플랫폼으로 계속 확장하지 않고,
 | Taxonomy preview surfaces | taxonomy capability | consumer only | `@qa-sdk/taxonomy-web` | taxonomy-web build/test; no vocabulary ownership |
 | Federated connection contract | connection capability | keep as contract | `federated-connection` | source identity/snapshot/observation/mapping/relation contract tests; source write, persistence, and ERP ownership 금지 |
 | Federated connection runtime | connection capability | keep as runtime | `federated-connection-runtime` | persistence/plan/approval/re-fetch orchestration; source payload authority, source write, and ERP ownership 금지 |
+| Evidence flow bridge | connection capability | keep as bridge | `@qa-sdk/evidence-flow-bridge` | `runtime.observation` 브릿지·바인더·HTTP 게이트웨이 테스트 및 실 Rust 라운드트립 증거 |
 | Profile contract tooling | profile capability | keep as contract tool | `data-structure-profile` | profile parser/validator/compiler tests + fixture snapshots |
 | Quality evidence ledgers | profile capability | maintain | `quality-ledger`, `review-ledger` | persistence tests and adapter smoke from producer reports |
 | Measurement tooling | profile capability | keep as tooling | `@qa-sdk/bench` | benchmark CLI/tests and report rendering evidence |

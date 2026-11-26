@@ -206,6 +206,63 @@ code,
   color: var(--accent);
 }
 
+.sc-btn:hover,
+.sc-link-btn:hover,
+.sc-tablist [role='tab']:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.sc-btn:focus-visible,
+.sc-link-btn:focus-visible,
+.sc-tablist [role='tab']:focus-visible,
+.sc-gateway-bar input:focus-visible,
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sc-flow-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.sc-flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.sc-flow-step[data-illegal='true'] {
+  border-color: var(--fail);
+  color: var(--fail);
+  font-weight: 700;
+}
+
+.sc-flow-arrow {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
 .sc-gateway-bar {
   display: flex;
   flex-wrap: wrap;

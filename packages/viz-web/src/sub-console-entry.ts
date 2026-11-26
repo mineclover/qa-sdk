@@ -8,7 +8,6 @@ import {
   type AnyProtocolEnvelopeWire,
 } from '@qa-sdk/evidence-flow-bridge';
 import {
-  buildSubConsoleQuery,
   isSafeHttpUrl,
   parseSubConsoleQuery,
   resolveSubConsoleViewModel,
@@ -45,7 +44,8 @@ const verdictStripEl = document.getElementById('sc-verdict-strip')!;
 const gatewayUrlInputEl = document.getElementById('sc-gateway-url') as HTMLInputElement;
 const syncGatewayBtnEl = document.getElementById('sc-sync-gateway') as HTMLButtonElement;
 const gatewayStatusEl = document.getElementById('sc-gateway-status')!;
-const copyDeepLinkEl = document.getElementById('sc-copy-deeplink') as HTMLAnchorElement;
+const simulateMismatchBtnEl = document.getElementById('sc-simulate-mismatch') as HTMLButtonElement;
+const copyDeepLinkBtnEl = document.getElementById('sc-copy-deeplink') as HTMLButtonElement;
 const tablistEl = document.querySelector<HTMLElement>('[role="tablist"]')!;
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 const tabPanels = [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
@@ -150,6 +150,18 @@ function renderOverview(vm: SubConsoleViewModel): void {
 }
 
 function renderTransitions(vm: SubConsoleViewModel): void {
+  const isFsmFail = vm.activeCase.id === 'fsm-violation-fail';
+  const flowStrip =
+    vm.activeCase.observedTransitions.length > 0
+      ? `<div class="sc-flow-chain" aria-label="FSM transition path">${vm.activeCase.observedTransitions
+          .map((t, idx) => {
+            const illegal = isFsmFail && t.from === 'declined' && t.to === 'settled';
+            const prefix = idx > 0 ? '<span class="sc-flow-arrow" aria-hidden="true">→</span>' : '';
+            return `${prefix}<span class="sc-flow-step" data-illegal="${illegal ? 'true' : 'false'}">${escapeHtml(t.from)} → ${escapeHtml(t.to)}</span>`;
+          })
+          .join('')}</div>`
+      : '';
+
   const rows =
     vm.activeCase.observedTransitions.length > 0
       ? vm.activeCase.observedTransitions
@@ -166,6 +178,7 @@ function renderTransitions(vm: SubConsoleViewModel): void {
       : '<tr><th scope="row">none</th><td colspan="3">No observed transitions recorded (blocked or empty)</td></tr>';
 
   transitionsInnerEl.innerHTML = `
+    ${flowStrip}
     <div tabindex="0" role="region" aria-labelledby="transitions-caption" class="table-wrapper sc-scroller">
       <table data-kind="transitions">
         <caption id="transitions-caption">Observed FSM Register Transitions (${vm.activeCase.observedTransitions.length})</caption>
@@ -303,7 +316,15 @@ function renderAll(): void {
     ),
   ].join('');
 
-  copyDeepLinkEl.href = `./sub-console.html${vm.deepLinkQuery}`;
+  const mismatchActive = Boolean(
+    query.modelFingerprint &&
+      query.modelFingerprint !== p.staticContext.modelFingerprint,
+  );
+  simulateMismatchBtnEl.dataset.active = mismatchActive ? 'true' : 'false';
+  simulateMismatchBtnEl.textContent = mismatchActive
+    ? 'Clear Pin Mismatch'
+    : 'Simulate Pin Mismatch';
+  copyDeepLinkBtnEl.dataset.deeplink = `./sub-console.html${vm.deepLinkQuery}`;
   window.history.replaceState(null, '', `./sub-console.html${vm.deepLinkQuery}`);
 
   activateTabDom(vm.activeTab);
@@ -387,6 +408,43 @@ syncGatewayBtnEl.addEventListener('click', () => {
     gatewayStatusEl.textContent = `synced ${res.envelopes.length} envelopes`;
     renderAll();
   });
+});
+
+simulateMismatchBtnEl.addEventListener('click', () => {
+  const vm = resolveSubConsoleViewModel({ query, cases, gatewayEnvelopes });
+  const isAlreadyMismatched =
+    query.modelFingerprint !== undefined &&
+    query.modelFingerprint !== vm.activeCase.projection.staticContext.modelFingerprint;
+  query = {
+    ...query,
+    modelFingerprint: isAlreadyMismatched ? undefined : 'sha256:tampered-mismatch',
+  };
+  renderAll();
+});
+
+copyDeepLinkBtnEl.addEventListener('click', () => {
+  const relPath = copyDeepLinkBtnEl.dataset.deeplink ?? './sub-console.html';
+  const fullUrl = new URL(relPath, window.location.href).toString();
+  const resetLabel = (): void => {
+    window.setTimeout(() => {
+      copyDeepLinkBtnEl.textContent = 'Copy Drill-Down URL';
+    }, 1500);
+  };
+  if (navigator.clipboard?.writeText) {
+    void navigator.clipboard
+      .writeText(fullUrl)
+      .then(() => {
+        copyDeepLinkBtnEl.textContent = 'Copied!';
+        resetLabel();
+      })
+      .catch(() => {
+        copyDeepLinkBtnEl.textContent = 'Copy failed';
+        resetLabel();
+      });
+  } else {
+    copyDeepLinkBtnEl.textContent = 'Clipboard unavailable';
+    resetLabel();
+  }
 });
 
 renderAll();
