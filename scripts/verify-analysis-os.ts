@@ -1,6 +1,6 @@
 import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import chalk from 'chalk';
 import { SURFACES } from './package-surfaces.mjs';
 
@@ -825,6 +825,18 @@ async function main() {
     assert(false, 'Toolchain Scripts: toolchain surface scan completed successfully');
   }
 
+  // 7. Verify TD-004 freeze guard on packages/core/src/meta-semantic/ (zero external package imports).
+  try {
+    const externalImports = findExternalMetaSemanticImports();
+    assert(
+      externalImports.length === 0,
+      `Freeze Guard: packages/core/src/meta-semantic/ has zero external package imports (${externalImports.slice(0, 5).join('; ') || 'ok'})`,
+    );
+  } catch (err) {
+    console.error('Meta-semantic freeze verification failed:', err);
+    assert(false, 'Freeze Guard: meta-semantic scan completed successfully');
+  }
+
   console.log(chalk.bold.cyan(`\nVerification Complete: ${passedTests}/${totalTests} passed.\n`));
 
   if (passedTests < totalTests) {
@@ -1006,6 +1018,37 @@ function findAutomationToolchainViolations(): string[] {
         violations.push(`${path}:${index + 1}:corepack`);
       }
     });
+  }
+
+  return violations;
+}
+
+function findExternalMetaSemanticImports(): string[] {
+  const packagesRoot = 'packages';
+  if (!existsSync(packagesRoot)) return [];
+  const importPattern = /(?:import|export)\s+[^'"]*from\s+['"][^'"]*meta-semantic[^'"]*['"]/;
+  const violations: string[] = [];
+
+  const scanDir = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        scanDir(fullPath);
+      } else if (entry.isFile() && /\.(?:ts|tsx|mts|js|mjs)$/.test(entry.name)) {
+        const content = readFileSync(fullPath, 'utf-8');
+        if (importPattern.test(content)) {
+          violations.push(fullPath);
+        }
+      }
+    }
+  };
+
+  for (const pkgEntry of readdirSync(packagesRoot, { withFileTypes: true })) {
+    if (!pkgEntry.isDirectory() || pkgEntry.name === 'core') continue;
+    const srcDir = join(packagesRoot, pkgEntry.name, 'src');
+    if (existsSync(srcDir)) {
+      scanDir(srcDir);
+    }
   }
 
   return violations;

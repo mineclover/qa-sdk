@@ -30,9 +30,14 @@ export type {
   ComputePendingVerdictsResult,
 } from './orchestration/compute-pending-verdicts.js';
 
-// ── Spec Compiler ───────────────────────────────────────
+// ── Spec Compiler & Adapters ────────────────────────────
 
 export { compileSpec } from './spec-compiler/compile.js';
+export {
+  projectPipeGraphToSpecGraph,
+  deriveScenarioSpecFromPipeGraph,
+  type PipeToSpecProjectionOptions,
+} from './adapters/pipe-to-spec.js';
 
 // ── Matching ────────────────────────────────────────────
 
