@@ -22,6 +22,7 @@ def:
 sources:
   - packages/core/src/types/pipe-spec.ts
   - packages/core/src/types/graph.ts
+  - packages/engine/src/adapters/pipe-to-spec.ts
   - packages/spec-schema/src/shared/graph-port.ts
   - packages/federated-connection/src/contract.ts
   - packages/definition-catalog/src/types.ts
@@ -53,8 +54,8 @@ sources:
 
 ### 실제 중첩·수렴 대상 (`TD-005`)
 - **`GraphDocument`(Cluster A) ↔ `PipeGraph`(Cluster C) ↔ `SpecGraph`(Cluster C)**:
-  - `PipeGraph`의 정적 민감도/정책/상태 머신 분석 역할은 Cluster A `GraphDocument`(`.flow`)로 소유권을 일원화하고 `core/src/meta-semantic/`은 동결한다.
-  - 장기적으로 `PipeGraph`는 런타임 파이프 시뮬레이션·폴딩·lineage 전용 모델로 범위를 좁히거나 `SpecGraph` / `ObservationBindingSpec`으로 브릿지해 이원화를 해소한다.
+  - `PipeGraph`의 정적 민감도/정책/상태 머신 분석 역할은 Cluster A `GraphDocument`(`.flow`)로 소유권을 일원화하고 `core/src/meta-semantic/`은 동결(`arch:verify` Freeze Guard 강제)한다.
+  - 런타임 파이프 토폴로지 ↔ 시나리오 매칭 간 이원화는 `@qa-sdk/engine` `projectPipeGraphToSpecGraph()` 단방향 투영으로 연결해 `SpecGraph`의 `PipeGraph` 역의존을 차단한다.
 
 ## 3. 신규 그래프 추가 판정 기준 ^rules
 

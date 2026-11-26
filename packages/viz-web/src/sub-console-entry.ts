@@ -7,6 +7,26 @@ import {
   listProtocolEnvelopesFromGateway,
   type AnyProtocolEnvelopeWire,
 } from '@qa-sdk/evidence-flow-bridge';
+import type { OntologyLane } from 'viz-core/ontology-graph';
+import {
+  buildAuthMonitorPanel,
+  buildOperationalOntologyPanel,
+  computePrefixProfiles,
+  filterDockedSpecs,
+  filterDockedTaxonomy,
+  normalizeCatalogPayload,
+  normalizeDocsExplorerPayload,
+  normalizeTaxonomyPayload,
+  SAMPLE_DOCKED_AXES,
+  SAMPLE_DOCKED_PREFIXES,
+  SAMPLE_DOCKED_SPECS,
+  SAMPLE_DOCKED_TAXONOMY,
+  type AuthFocusMode,
+  type DockedAxisDef,
+  type DockedPrefixDef,
+  type DockedSpecEntry,
+  type DockedTaxonomyUnit,
+} from './sub-console/docked-views.js';
 import {
   isSafeHttpUrl,
   parseSubConsoleQuery,
@@ -52,12 +72,30 @@ const tabPanels = [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]'
 const overviewInnerEl = document.getElementById('panel-inner-overview')!;
 const transitionsInnerEl = document.getElementById('panel-inner-transitions')!;
 const gatewayInnerEl = document.getElementById('panel-inner-gateway')!;
+const catalogInnerEl = document.getElementById('panel-inner-catalog')!;
+const specsInnerEl = document.getElementById('panel-inner-specs')!;
+const ontologyInnerEl = document.getElementById('panel-inner-ontology')!;
+const authMonitorInnerEl = document.getElementById('panel-inner-auth-monitor')!;
+const taxonomyInnerEl = document.getElementById('panel-inner-taxonomy')!;
 const dockedInnerEl = document.getElementById('panel-inner-docked-surfaces')!;
 /* eslint-enable typescript/no-non-null-assertion */
 
 const cases = buildSampleSubConsoleCases();
 let query: SubConsoleQueryParams = parseSubConsoleQuery(window.location.search);
 let gatewayEnvelopes: readonly AnyProtocolEnvelopeWire[] = [];
+
+// Docked panel state (Phase 2 & Phase 3)
+let dockedAxes: readonly DockedAxisDef[] = SAMPLE_DOCKED_AXES;
+let dockedPrefixes: readonly DockedPrefixDef[] = SAMPLE_DOCKED_PREFIXES;
+let catalogQuery = '';
+let dockedSpecs: readonly DockedSpecEntry[] = SAMPLE_DOCKED_SPECS;
+let specsScopeFilter = 'all';
+let specsSearchQuery = '';
+let ontologyLaneFilter: 'all' | OntologyLane = 'all';
+let authFocusMode: AuthFocusMode = 'all';
+let dockedTaxonomy: readonly DockedTaxonomyUnit[] = SAMPLE_DOCKED_TAXONOMY;
+let taxonomySearchQuery = '';
+let dockedSyncMessage = '';
 
 if (query.gatewayUrl && isSafeHttpUrl(query.gatewayUrl)) {
   gatewayUrlInputEl.value = query.gatewayUrl;
@@ -238,6 +276,181 @@ function renderGateway(vm: SubConsoleViewModel): void {
   `;
 }
 
+function renderCatalog(): void {
+  const needle = catalogQuery.trim().toLowerCase();
+  const profiles = computePrefixProfiles(dockedAxes, dockedPrefixes).filter(
+    (p) =>
+      !needle ||
+      p.id.toLowerCase().includes(needle) ||
+      p.owner.toLowerCase().includes(needle) ||
+      p.dimAxisIds.some((d) => d.toLowerCase().includes(needle)),
+  );
+  const rows = profiles
+    .map(
+      (p) => `
+      <tr>
+        <th scope="row"><code>${escapeHtml(p.id)}</code></th>
+        <td><code>${escapeHtml(p.version)}</code></td>
+        <td><code>${escapeHtml(p.category)}</code></td>
+        <td><code>[${p.shape.join(', ')}] / [${p.strides.join(', ')}]</code></td>
+        <td><code>${p.capacity} (${p.bits} bits)</code></td>
+      </tr>`,
+    )
+    .join('');
+
+  catalogInnerEl.innerHTML = `
+    <div class="sc-toolbar">
+      <span class="sc-pill" data-tone="ok">Docked: @qa-sdk/registry-ui</span>
+      <input type="search" id="sc-catalog-search" placeholder="Filter prefix or axis..." value="${escapeHtml(catalogQuery)}" />
+      <input type="url" id="sc-catalog-url" placeholder="http://127.0.0.1:3300/catalog (optional JSON)" />
+      <button type="button" class="sc-btn" id="sc-catalog-load">Load Catalog JSON</button>
+    </div>
+    <div tabindex="0" role="region" aria-labelledby="catalog-caption" class="table-wrapper sc-scroller">
+      <table data-kind="catalog">
+        <caption id="catalog-caption">Mixed-Radix Prefix &amp; Axis Profiles (${profiles.length})</caption>
+        <thead>
+          <tr>
+            <th scope="col">Prefix</th>
+            <th scope="col">Version</th>
+            <th scope="col">Category</th>
+            <th scope="col">Shape / Strides</th>
+            <th scope="col">Capacity (Bits)</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderSpecs(): void {
+  const filtered = filterDockedSpecs(dockedSpecs, {
+    scope: specsScopeFilter,
+    query: specsSearchQuery,
+  });
+  const scopes = ['all', ...new Set(dockedSpecs.map((s) => s.scope))];
+  const rows = filtered
+    .map(
+      (s) => `
+      <tr>
+        <th scope="row"><code>${escapeHtml(s.id)}</code></th>
+        <td><code>${escapeHtml(s.scope)}</code></td>
+        <td><code>${escapeHtml(s.tier)}</code></td>
+        <td><code>${escapeHtml(s.lifecycle)}</code></td>
+        <td>${escapeHtml(s.purpose)}</td>
+      </tr>`,
+    )
+    .join('');
+
+  specsInnerEl.innerHTML = `
+    <div class="sc-toolbar">
+      <span class="sc-pill" data-tone="ok">Docked: @qa-sdk/docs-explorer</span>
+      <input type="search" id="sc-specs-search" placeholder="Filter spec id, title, or purpose..." value="${escapeHtml(specsSearchQuery)}" />
+      <select id="sc-specs-scope" aria-label="Filter specs by scope">
+        ${scopes.map((sc) => `<option value="${escapeHtml(sc)}"${sc === specsScopeFilter ? ' selected' : ''}>scope: ${escapeHtml(sc)}</option>`).join('')}
+      </select>
+      <input type="url" id="sc-specs-url" placeholder="http://127.0.0.1:5174/data.json (optional)" />
+      <button type="button" class="sc-btn" id="sc-specs-load">Load Docs JSON</button>
+    </div>
+    <div tabindex="0" role="region" aria-labelledby="specs-caption" class="table-wrapper sc-scroller">
+      <table data-kind="specs">
+        <caption id="specs-caption">definition-catalog Specification Graph (${filtered.length} / ${dockedSpecs.length})</caption>
+        <thead>
+          <tr>
+            <th scope="col">DefId</th>
+            <th scope="col">Scope</th>
+            <th scope="col">Tier</th>
+            <th scope="col">Lifecycle</th>
+            <th scope="col">Purpose</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderOntology(): void {
+  const result = buildOperationalOntologyPanel(undefined, ontologyLaneFilter);
+  const lanes: readonly ('all' | OntologyLane)[] = [
+    'all',
+    'snapshot',
+    'corridor',
+    'checkpoint',
+    'traversal',
+    'governance',
+  ];
+  ontologyInnerEl.innerHTML = `
+    <div class="sc-toolbar">
+      <span class="sc-pill" data-tone="ok">Docked: @qa-sdk/operational-ontology-web</span>
+      ${lanes
+        .map(
+          (lane) =>
+            `<button type="button" class="sc-btn" data-ont-lane="${lane}" data-active="${ontologyLaneFilter === lane ? 'true' : 'false'}">${lane}</button>`,
+        )
+        .join('')}
+      <span class="sc-pill">nodes: ${result.visibleNodeCount} / ${result.totalNodeCount}</span>
+    </div>
+    <div class="sc-svg-frame sc-scroller">${result.svg}</div>
+  `;
+}
+
+function renderAuthMonitor(): void {
+  const result = buildAuthMonitorPanel(undefined, authFocusMode);
+  const modes: readonly AuthFocusMode[] = ['all', 'proxy', 'application'];
+  authMonitorInnerEl.innerHTML = `
+    <div class="sc-toolbar">
+      <span class="sc-pill" data-tone="ok">Docked: @qa-sdk/authorization-monitor-web</span>
+      ${modes
+        .map(
+          (mode) =>
+            `<button type="button" class="sc-btn" data-auth-mode="${mode}" data-active="${authFocusMode === mode ? 'true' : 'false'}">focus: ${mode}</button>`,
+        )
+        .join('')}
+      <span class="sc-pill">nodes: ${result.visibleNodeCount} / ${result.totalNodeCount}</span>
+    </div>
+    <div class="sc-svg-frame sc-scroller">${result.svg}</div>
+  `;
+}
+
+function renderTaxonomy(): void {
+  const units = filterDockedTaxonomy(dockedTaxonomy, taxonomySearchQuery);
+  const rows = units
+    .map(
+      (u) => `
+      <tr>
+        <th scope="row"><code>${escapeHtml(u.taxonomyId)}</code></th>
+        <td><code>${escapeHtml(u.unitId)}</code></td>
+        <td><code>${escapeHtml(u.lifecycle)}</code></td>
+        <td><code>${escapeHtml(u.entries.join(', '))}</code></td>
+      </tr>`,
+    )
+    .join('');
+
+  taxonomyInnerEl.innerHTML = `
+    <div class="sc-toolbar">
+      <span class="sc-pill" data-tone="ok">Docked: @qa-sdk/taxonomy-web</span>
+      <input type="search" id="sc-taxonomy-search" placeholder="Filter taxonomy unit or entry..." value="${escapeHtml(taxonomySearchQuery)}" />
+      <input type="url" id="sc-taxonomy-url" placeholder="http://127.0.0.1:5175/taxonomies.json (optional)" />
+      <button type="button" class="sc-btn" id="sc-taxonomy-load">Load Taxonomy JSON</button>
+    </div>
+    <div tabindex="0" role="region" aria-labelledby="taxonomy-caption" class="table-wrapper sc-scroller">
+      <table data-kind="taxonomy">
+        <caption id="taxonomy-caption">Finite Taxonomy Vocabularies (${units.length})</caption>
+        <thead>
+          <tr>
+            <th scope="col">Taxonomy</th>
+            <th scope="col">Unit ID</th>
+            <th scope="col">Lifecycle</th>
+            <th scope="col">Entries</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
 function renderDockedSurfaces(vm: SubConsoleViewModel): void {
   const rows = vm.dockedSurfaces
     .map(
@@ -246,17 +459,19 @@ function renderDockedSurfaces(vm: SubConsoleViewModel): void {
         <th scope="row"><code>${escapeHtml(slot.packageName)}</code></th>
         <td>${escapeHtml(slot.tabLabel)}</td>
         <td>${escapeHtml(slot.phase)}</td>
-        <td><code>${escapeHtml(slot.status)}</code></td>
+        <td><span class="sc-pill" data-tone="ok">${escapeHtml(slot.status)}</span></td>
         <td>${escapeHtml(slot.purpose)}</td>
+        <td><button type="button" class="sc-btn" data-open-tab="${escapeHtml(slot.tabId)}">Open Tab</button></td>
       </tr>`,
     )
     .join('');
 
   dockedInnerEl.innerHTML = `
-    <p>@qa-sdk/viz-web is the Sub-Console host for the 5 operational web packages under TD-006. Demo surfaces (platform-demo, weighted-index-explorer, shop-web, roleplay-web) stay isolated.</p>
+    <p>All 5 operational web packages are now docked into @qa-sdk/viz-web Sub-Console tabs (TD-006 Phase 1–3 complete). Demo surfaces (platform-demo, weighted-index-explorer, shop-web, roleplay-web) stay isolated.</p>
+    ${dockedSyncMessage ? `<span class="sc-pill">${escapeHtml(dockedSyncMessage)}</span>` : ''}
     <div tabindex="0" role="region" aria-labelledby="dock-caption" class="table-wrapper sc-scroller">
       <table data-kind="dock">
-        <caption id="dock-caption">TD-006 Phase 2–3 Sub-Console Docking Targets (5)</caption>
+        <caption id="dock-caption">TD-006 Phase 1–3 Docked Sub-Console Surfaces (5 / 5 docked)</caption>
         <thead>
           <tr>
             <th scope="col">Package</th>
@@ -264,6 +479,7 @@ function renderDockedSurfaces(vm: SubConsoleViewModel): void {
             <th scope="col">Phase</th>
             <th scope="col">Status</th>
             <th scope="col">Responsibility</th>
+            <th scope="col">Action</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -331,7 +547,30 @@ function renderAll(): void {
   renderOverview(vm);
   renderTransitions(vm);
   renderGateway(vm);
+  renderCatalog();
+  renderSpecs();
+  renderOntology();
+  renderAuthMonitor();
+  renderTaxonomy();
   renderDockedSurfaces(vm);
+}
+
+async function fetchJsonEndpoint(urlInputId: string, onJson: (data: unknown) => void): Promise<void> {
+  const input = document.getElementById(urlInputId) as HTMLInputElement | null;
+  const rawUrl = input?.value.trim() ?? '';
+  if (!isSafeHttpUrl(rawUrl)) {
+    dockedSyncMessage = 'Invalid HTTP(S) endpoint URL';
+    renderDockedSurfaces(resolveSubConsoleViewModel({ query, cases, gatewayEnvelopes }));
+    return;
+  }
+  try {
+    const res = await fetch(rawUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    onJson(await res.json());
+  } catch (err) {
+    dockedSyncMessage = `Fetch failed: ${err instanceof Error ? err.message : String(err)}`;
+    renderDockedSurfaces(resolveSubConsoleViewModel({ query, cases, gatewayEnvelopes }));
+  }
 }
 
 caseButtonsEl.addEventListener('click', (event) => {
@@ -381,6 +620,89 @@ for (const panel of tabPanels) {
     renderAll();
   });
 }
+
+catalogInnerEl.addEventListener('input', (event) => {
+  if ((event.target as HTMLElement).id === 'sc-catalog-search') {
+    catalogQuery = (event.target as HTMLInputElement).value;
+    renderCatalog();
+  }
+});
+catalogInnerEl.addEventListener('click', (event) => {
+  if ((event.target as HTMLElement).id === 'sc-catalog-load') {
+    void fetchJsonEndpoint('sc-catalog-url', (raw) => {
+      const normalized = normalizeCatalogPayload(raw);
+      if (normalized) {
+        dockedAxes = normalized.axes;
+        dockedPrefixes = normalized.prefixes;
+        renderCatalog();
+      }
+    });
+  }
+});
+
+specsInnerEl.addEventListener('input', (event) => {
+  const id = (event.target as HTMLElement).id;
+  if (id === 'sc-specs-search') {
+    specsSearchQuery = (event.target as HTMLInputElement).value;
+    renderSpecs();
+  }
+});
+specsInnerEl.addEventListener('change', (event) => {
+  if ((event.target as HTMLElement).id === 'sc-specs-scope') {
+    specsScopeFilter = (event.target as HTMLSelectElement).value;
+    renderSpecs();
+  }
+});
+specsInnerEl.addEventListener('click', (event) => {
+  if ((event.target as HTMLElement).id === 'sc-specs-load') {
+    void fetchJsonEndpoint('sc-specs-url', (raw) => {
+      const normalized = normalizeDocsExplorerPayload(raw);
+      if (normalized) {
+        dockedSpecs = normalized;
+        renderSpecs();
+      }
+    });
+  }
+});
+
+ontologyInnerEl.addEventListener('click', (event) => {
+  const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-ont-lane]');
+  if (!btn?.dataset.ontLane) return;
+  ontologyLaneFilter = btn.dataset.ontLane as 'all' | OntologyLane;
+  renderOntology();
+});
+
+authMonitorInnerEl.addEventListener('click', (event) => {
+  const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-auth-mode]');
+  if (!btn?.dataset.authMode) return;
+  authFocusMode = btn.dataset.authMode as AuthFocusMode;
+  renderAuthMonitor();
+});
+
+taxonomyInnerEl.addEventListener('input', (event) => {
+  if ((event.target as HTMLElement).id === 'sc-taxonomy-search') {
+    taxonomySearchQuery = (event.target as HTMLInputElement).value;
+    renderTaxonomy();
+  }
+});
+taxonomyInnerEl.addEventListener('click', (event) => {
+  if ((event.target as HTMLElement).id === 'sc-taxonomy-load') {
+    void fetchJsonEndpoint('sc-taxonomy-url', (raw) => {
+      const normalized = normalizeTaxonomyPayload(raw);
+      if (normalized) {
+        dockedTaxonomy = normalized;
+        renderTaxonomy();
+      }
+    });
+  }
+});
+
+dockedInnerEl.addEventListener('click', (event) => {
+  const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-open-tab]');
+  if (!btn?.dataset.openTab) return;
+  query = { ...query, tab: btn.dataset.openTab as SubConsoleTabId };
+  renderAll();
+});
 
 syncGatewayBtnEl.addEventListener('click', () => {
   const url = gatewayUrlInputEl.value.trim();

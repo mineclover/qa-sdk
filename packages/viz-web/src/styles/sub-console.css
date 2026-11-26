@@ -546,6 +546,24 @@ code,
     --label-3: 'Phase';
     --label-4: 'Status';
     --label-5: 'Purpose';
+    --label-6: 'Action';
+  }
+  .table-wrapper table[data-kind='catalog'] {
+    --label-2: 'Version';
+    --label-3: 'Category';
+    --label-4: 'Shape / Strides';
+    --label-5: 'Capacity (Bits)';
+  }
+  .table-wrapper table[data-kind='specs'] {
+    --label-2: 'Scope';
+    --label-3: 'Tier';
+    --label-4: 'Lifecycle';
+    --label-5: 'Purpose';
+  }
+  .table-wrapper table[data-kind='taxonomy'] {
+    --label-2: 'Unit ID';
+    --label-3: 'Lifecycle';
+    --label-4: 'Entries';
   }
 
   .table-wrapper td:nth-child(2)::before {
@@ -560,4 +578,66 @@ code,
   .table-wrapper td:nth-child(5)::before {
     content: var(--label-5) ': ';
   }
+  .table-wrapper td:nth-child(6)::before {
+    content: var(--label-6) ': ';
+  }
+}
+
+.sc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sc-toolbar input,
+.sc-toolbar select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.sc-svg-frame {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: auto;
+  padding: 12px;
+}
+
+.sc-svg-frame .ontology-graph-svg {
+  inline-size: 100%;
+  max-block-size: 360px;
+  block-size: auto;
+}
+
+.sc-svg-frame .ontology-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.sc-svg-frame .ontology-node rect {
+  fill: var(--surface-elevated);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.sc-svg-frame .ontology-node.selected rect {
+  stroke-width: 2.5;
+}
+
+.sc-svg-frame .ontology-node-kind {
+  fill: var(--muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.sc-svg-frame .ontology-node-label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
 }

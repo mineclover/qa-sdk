@@ -12,7 +12,7 @@
         <div>
           <div class="sc-tier-badges">
             <span class="sc-pill">Upper Control Plane: evidence-flow Portal</span>
-            <span class="sc-pill" data-tone="ok">Sub-Console Host: @qa-sdk/viz-web (TD-006 Phase 1)</span>
+            <span class="sc-pill" data-tone="ok">Sub-Console Host: @qa-sdk/viz-web (TD-006 Phase 1–3 Docked)</span>
           </div>
           <h1 class="sc-title">qa-sdk Runtime &amp; Governance Sub-Console</h1>
         </div>
@@ -57,6 +57,21 @@
           <button type="button" role="tab" id="tab-gateway" data-tab="gateway" aria-selected="false">
             Gateway Protocol Envelopes
           </button>
+          <button type="button" role="tab" id="tab-catalog" data-tab="catalog" aria-selected="false">
+            Catalog &amp; Axes
+          </button>
+          <button type="button" role="tab" id="tab-specs" data-tab="specs" aria-selected="false">
+            Specs &amp; Definitions
+          </button>
+          <button type="button" role="tab" id="tab-ontology" data-tab="ontology" aria-selected="false">
+            Operational Ontology
+          </button>
+          <button type="button" role="tab" id="tab-auth-monitor" data-tab="auth-monitor" aria-selected="false">
+            Auth Monitor
+          </button>
+          <button type="button" role="tab" id="tab-taxonomy" data-tab="taxonomy" aria-selected="false">
+            Taxonomy Preview
+          </button>
           <button type="button" role="tab" id="tab-docked-surfaces" data-tab="docked-surfaces" aria-selected="false">
             Docked Surfaces (TD-006)
           </button>
@@ -71,6 +86,21 @@
           </div>
           <div id="panel-gateway" role="tabpanel" aria-labelledby="tab-gateway" hidden="until-found">
             <div class="sc-panel-inner" id="panel-inner-gateway"></div>
+          </div>
+          <div id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-catalog"></div>
+          </div>
+          <div id="panel-specs" role="tabpanel" aria-labelledby="tab-specs" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-specs"></div>
+          </div>
+          <div id="panel-ontology" role="tabpanel" aria-labelledby="tab-ontology" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-ontology"></div>
+          </div>
+          <div id="panel-auth-monitor" role="tabpanel" aria-labelledby="tab-auth-monitor" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-auth-monitor"></div>
+          </div>
+          <div id="panel-taxonomy" role="tabpanel" aria-labelledby="tab-taxonomy" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-taxonomy"></div>
           </div>
           <div id="panel-docked-surfaces" role="tabpanel" aria-labelledby="tab-docked-surfaces" hidden="until-found">
             <div class="sc-panel-inner" id="panel-inner-docked-surfaces"></div>

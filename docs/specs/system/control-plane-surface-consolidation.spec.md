@@ -22,8 +22,10 @@ def:
 sources:
   - scripts/package-surfaces.mjs
   - packages/core/src/pipe/pipe-bridge.ts
+  - packages/engine/src/adapters/pipe-to-spec.ts
   - packages/viz-web/package.json
   - packages/viz-web/src/sub-console/drilldown.ts
+  - packages/viz-web/src/sub-console/docked-views.ts
   - packages/viz-web/sub-console.html
   - packages/weighted-ui/package.json
 ---
@@ -56,9 +58,9 @@ sources:
 
 ## 3. 단계별 이행 순서 ^roadmap
 
-1. **Phase 1 (호스트 라우팅 수용)**: `@qa-sdk/viz-web`에 `@qa-sdk/evidence-flow-bridge`의 `ControlPlaneProjection` 및 `drillDownRefs` 파라미터 수용 라우트를 추가한다.
-2. **Phase 2 (핵심 진단 탭 도킹)**: `registry-ui`(카탈로그·축 뷰)와 `docs-explorer`(정의·스펙 뷰)를 `@qa-sdk/viz-web` 하위 탭으로 먼저 도킹한다.
-3. **Phase 3 (특화 모니터 통합)**: `operational-ontology-web`, `authorization-monitor-web`, `taxonomy-web`를 선택 패널로 통합하고 단독 서버/배포 엔트리포인트를 축소한다.
+1. **Phase 1 (완료 — 호스트 라우팅 수용)**: `@qa-sdk/viz-web`에 `ControlPlaneProjection` 및 `drillDownRefs` 쿼리 라우팅(`sub-console.html`, `drilldown.ts`)을 구현했다.
+2. **Phase 2 (완료 — 핵심 진단 탭 도킹)**: `registry-ui`(Catalog & Axes)와 `docs-explorer`(Specs & Definitions) 뷰를 `@qa-sdk/viz-web` 하위 탭(`docked-views.ts`)으로 도킹했다.
+3. **Phase 3 (완료 — 특화 모니터 통합)**: `operational-ontology-web`, `authorization-monitor-web`, `taxonomy-web` 뷰를 `@qa-sdk/viz-web` 탭으로 통합 완료(`SUB_CONSOLE_DOCK_SLOTS` 5/5 `docked`)했다. 향후 배포 단계에서는 단독 정적 서버 엔트리포인트만 점진 비활성화한다.
 
 ## 관련 문서
 

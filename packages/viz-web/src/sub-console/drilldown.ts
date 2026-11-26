@@ -8,12 +8,26 @@ import type {
 } from '@qa-sdk/evidence-flow-bridge';
 import type { SubConsoleCaseEntry } from './sample-projections.js';
 
-export type SubConsoleTabId = 'overview' | 'transitions' | 'gateway' | 'docked-surfaces';
+export type SubConsoleTabId =
+  | 'overview'
+  | 'transitions'
+  | 'gateway'
+  | 'catalog'
+  | 'specs'
+  | 'ontology'
+  | 'auth-monitor'
+  | 'taxonomy'
+  | 'docked-surfaces';
 
 const VALID_TABS: ReadonlySet<string> = new Set<SubConsoleTabId>([
   'overview',
   'transitions',
   'gateway',
+  'catalog',
+  'specs',
+  'ontology',
+  'auth-monitor',
+  'taxonomy',
   'docked-surfaces',
 ]);
 
@@ -41,9 +55,10 @@ export interface ParsedEvidenceRef {
 export interface DockedSurfaceSlot {
   readonly id: string;
   readonly packageName: string;
+  readonly tabId: SubConsoleTabId;
   readonly tabLabel: string;
   readonly phase: 'Phase 2' | 'Phase 3';
-  readonly status: 'docking-planned';
+  readonly status: 'docked';
   readonly purpose: string;
 }
 
@@ -75,42 +90,47 @@ export const SUB_CONSOLE_DOCK_SLOTS: readonly DockedSurfaceSlot[] = [
   {
     id: 'registry-ui',
     packageName: '@qa-sdk/registry-ui',
+    tabId: 'catalog',
     tabLabel: 'Catalog & Axes',
     phase: 'Phase 2',
-    status: 'docking-planned',
-    purpose: 'Prefix/axis catalog explorer and coordinate address encoder',
+    status: 'docked',
+    purpose: 'Prefix/axis catalog explorer and mixed-radix capacity calculator',
   },
   {
     id: 'docs-explorer',
     packageName: '@qa-sdk/docs-explorer',
+    tabId: 'specs',
     tabLabel: 'Specs & Definitions',
     phase: 'Phase 2',
-    status: 'docking-planned',
+    status: 'docked',
     purpose: 'definition-catalog graph, E/C/I/S contracts, and source links',
   },
   {
     id: 'operational-ontology-web',
     packageName: '@qa-sdk/operational-ontology-web',
+    tabId: 'ontology',
     tabLabel: 'Operational Ontology',
     phase: 'Phase 3',
-    status: 'docking-planned',
-    purpose: 'Runtime topology snapshot & PipeGraph operational store',
+    status: 'docked',
+    purpose: 'Runtime topology snapshot & operational ontology lane visualizer',
   },
   {
     id: 'authorization-monitor-web',
     packageName: '@qa-sdk/authorization-monitor-web',
+    tabId: 'auth-monitor',
     tabLabel: 'Auth Monitor',
     phase: 'Phase 3',
-    status: 'docking-planned',
-    purpose: 'Cerbos/permission-engine policy audit & proxy enforcement',
+    status: 'docked',
+    purpose: 'Cerbos/permission-engine policy audit & proxy enforcement visualizer',
   },
   {
     id: 'taxonomy-web',
     packageName: '@qa-sdk/taxonomy-web',
+    tabId: 'taxonomy',
     tabLabel: 'Taxonomy Preview',
     phase: 'Phase 3',
-    status: 'docking-planned',
-    purpose: 'Finite vocabulary diff & taxonomy-engine preview panel',
+    status: 'docked',
+    purpose: 'Finite vocabulary search & taxonomy-engine preview panel',
   },
 ];
 

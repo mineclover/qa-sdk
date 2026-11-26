@@ -29,6 +29,9 @@ describe('sub-console drilldown router and fail-closed projection', () => {
 
     const fallback = parseSubConsoleQuery('?tab=unknown-tab');
     expect(fallback.tab).toBe('overview');
+
+    const dockedQuery = parseSubConsoleQuery('?tab=ontology');
+    expect(dockedQuery.tab).toBe('ontology');
   });
 
   it('parses structured qa-sdk://verdict evidenceRefs and preserves unparsed strings', () => {
@@ -112,6 +115,7 @@ describe('sub-console drilldown router and fail-closed projection', () => {
     expect(vm.gatewaySummary.totalCount).toBe(2);
     expect(vm.gatewaySummary.closedLoopVerified).toBe(true);
     expect(vm.dockedSurfaces).toHaveLength(5);
+    expect(vm.dockedSurfaces.every((slot) => slot.status === 'docked')).toBe(true);
     expect(isSafeHttpUrl('http://127.0.0.1:4180')).toBe(true);
     expect(isSafeHttpUrl('javascript:alert(1)')).toBe(false);
   });
