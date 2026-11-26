@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T04:00:47.907Z",
+  "generatedAt": "2026-11-26T15:15:05.995Z",
   "layers": {
     "consumer": [
       {
@@ -782,6 +782,7 @@
           "core",
           "engine",
           "event-catalog",
+          "evidence-flow-bridge",
           "canvas-viewport",
           "data-structure-profile",
           "viz-core"
@@ -882,6 +883,17 @@
         "internalDeps": [
           "core",
           "definition-catalog"
+        ]
+      },
+      {
+        "id": "evidence-flow-bridge",
+        "name": "@qa-sdk/evidence-flow-bridge",
+        "version": "0.1.0",
+        "tier": "bridge",
+        "boundary": "evidence-flow-observation-bridge",
+        "docRef": "evidence-flow-observation-bridge",
+        "internalDeps": [
+          "core"
         ]
       },
       {

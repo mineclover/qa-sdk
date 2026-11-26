@@ -33,6 +33,13 @@ for (const entry of reg.all()) {
   }
 }
 
+const exportedIds = new Set(
+  reg
+    .all()
+    .filter((entry) => entry.lifecycle !== 'deprecated')
+    .map((entry) => entry.id),
+);
+
 const nodes = [];
 for (const entry of reg.all()) {
   if (entry.lifecycle === 'deprecated') continue;
@@ -53,6 +60,12 @@ for (const entry of reg.all()) {
 
   const outgoing = reg.getLinks(entry.id, 'outgoing');
   const incoming = reg.getLinks(entry.id, 'incoming');
+  const contains = outgoing
+    .filter((l) => l.linkType === 'contains' && exportedIds.has(l.targetId))
+    .map((l) => l.targetId);
+  const parents = incoming
+    .filter((l) => l.linkType === 'contains' && exportedIds.has(l.sourceId))
+    .map((l) => l.sourceId);
 
   nodes.push({
     id: entry.id,
@@ -67,9 +80,9 @@ for (const entry of reg.all()) {
     purpose,
     overview,
     body: fullBody,
-    isGroup: outgoing.some((l) => l.linkType === 'contains'),
-    contains: outgoing.filter((l) => l.linkType === 'contains').map((l) => l.targetId),
-    parents: incoming.filter((l) => l.linkType === 'contains').map((l) => l.sourceId),
+    isGroup: contains.length > 0,
+    contains,
+    parents,
     links: outgoing
       .filter((l) => l.linkType !== 'contains')
       .map((l) => ({ target: l.targetId, type: l.linkType })),
