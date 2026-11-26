@@ -72,6 +72,7 @@ sources:
 | `Policy` (4종) | `Dataflow Policy` (`evidence-flow`), `Authorization Policy` (`authorization-ontology`), `Decision Autoplan Rule` (`decision-flow`), `AddressRule` / `ResilienceConfig` / `ContextStopRule` (`index-meta`/`core`/`context-runtime`) |
 | `Envelope` (4종) | `ProtocolEnvelope` (`evidence-flow`), `TransmissionEnvelope` (`core`/`codec-proto`), `DocumentEnvelope` (`doc-envelope`), `EventEnvelope` (`nest-service-kit`) |
 | `Gate` (5종) | `Flow Guard` (`evidence-flow`), `Decision Gate` (`decision-flow`), `Quality Gate` (`quality-ledger`), `Address Range Filter` (`gate-service`/`index-meta`) |
+| `ConstraintDef` (3층) | `PipeConstraintDef` (`core/types/constraint.ts`), `DkgConstraintDef` (`core/catalog/dkg-config.types.ts`), `StepConstraint` (`core/types/scenario.ts`) |
 
 ## 3. 프로토타입 (UI · API · 타입) 네이밍 규칙 ^naming
 
@@ -84,4 +85,7 @@ sources:
 
 - [evidence-flow-interop-boundary](./evidence-flow-interop-boundary.rule.md) — 소유권 경계 및 4대 중복 해소 규칙
 - [evidence-flow-observation-bridge](./evidence-flow-observation-bridge.spec.md) — `runtime.observation` 브릿지 및 Fail-Closed Crosswalk
+- [identity-hierarchy](./identity-hierarchy.spec.md) — 6종 식별·해시 계층 및 카디널리티 규약
+- [graph-taxonomy](./graph-taxonomy.spec.md) — 7종 그래프 소유권 및 수렴 규칙
+- [verification-rule-lifecycle](./verification-rule-lifecycle.spec.md) — 5단계 규칙·검증 생명주기 및 `ConstraintDef` 분리
 - [core-logic-cheatsheet](../guides-system/core-logic-cheatsheet.md) — 핵심 패키지 · API 치트시트
