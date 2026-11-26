@@ -23,6 +23,8 @@ sources:
   - scripts/package-surfaces.mjs
   - packages/core/src/pipe/pipe-bridge.ts
   - packages/viz-web/package.json
+  - packages/viz-web/src/sub-console/drilldown.ts
+  - packages/viz-web/sub-console.html
   - packages/weighted-ui/package.json
 ---
 

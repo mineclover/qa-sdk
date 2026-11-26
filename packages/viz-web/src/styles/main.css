@@ -136,6 +136,21 @@ body {
   color: var(--accent-blue);
 }
 
+#sub-console-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+}
+
+#sub-console-link:hover {
+  border-color: var(--accent-blue);
+}
+
 /* ── Sidebar ──────────────────────────────────────────── */
 
 #sidebar {

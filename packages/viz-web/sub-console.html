@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>QA-SDK Runtime &amp; Governance Sub-Console</title>
+  </head>
+  <body>
+    <div class="sc-shell">
+      <header class="sc-header">
+        <div>
+          <div class="sc-tier-badges">
+            <span class="sc-pill">Upper Control Plane: evidence-flow Portal</span>
+            <span class="sc-pill" data-tone="ok">Sub-Console Host: @qa-sdk/viz-web (TD-006 Phase 1)</span>
+          </div>
+          <h1 class="sc-title">qa-sdk Runtime &amp; Governance Sub-Console</h1>
+        </div>
+        <nav class="sc-nav-links" aria-label="Surface navigation">
+          <a class="sc-link-btn" href="./index.html">Live Graph Visualizer</a>
+          <a class="sc-link-btn" id="sc-copy-deeplink" href="./sub-console.html">Drill-Down Link</a>
+        </nav>
+      </header>
+
+      <section class="sc-gateway-bar" aria-label="artifact-gateway connection">
+        <label for="sc-gateway-url" class="sc-pill">artifact-gateway</label>
+        <input
+          id="sc-gateway-url"
+          type="url"
+          value="http://127.0.0.1:4180"
+          placeholder="http://127.0.0.1:4180"
+        />
+        <button id="sc-sync-gateway" type="button" class="sc-btn">Sync Gateway Envelopes</button>
+        <span id="sc-gateway-status" class="sc-pill">idle (offline fixture loaded)</span>
+      </section>
+
+      <section class="sc-cases" id="sc-case-buttons" aria-label="Control-plane projection cases"></section>
+
+      <div id="sc-pin-alert" class="sc-alert" role="alert" hidden></div>
+
+      <section class="sc-verdict-strip" id="sc-verdict-strip" aria-label="2-stage verdict summary"></section>
+
+      <section class="sc-tabs-card">
+        <div
+          class="sc-tablist sc-scroller"
+          role="tablist"
+          focusgroup="tablist nomemory"
+          aria-label="Sub-Console Diagnostic Views"
+        >
+          <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" focusgroupstart>
+            Overview &amp; Exact-Pin
+          </button>
+          <button type="button" role="tab" id="tab-transitions" data-tab="transitions" aria-selected="false">
+            Observed Transitions
+          </button>
+          <button type="button" role="tab" id="tab-gateway" data-tab="gateway" aria-selected="false">
+            Gateway Protocol Envelopes
+          </button>
+          <button type="button" role="tab" id="tab-docked-surfaces" data-tab="docked-surfaces" aria-selected="false">
+            Docked Surfaces (TD-006)
+          </button>
+        </div>
+
+        <div class="sc-tabpanels">
+          <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+            <div class="sc-panel-inner" id="panel-inner-overview"></div>
+          </div>
+          <div id="panel-transitions" role="tabpanel" aria-labelledby="tab-transitions" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-transitions"></div>
+          </div>
+          <div id="panel-gateway" role="tabpanel" aria-labelledby="tab-gateway" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-gateway"></div>
+          </div>
+          <div id="panel-docked-surfaces" role="tabpanel" aria-labelledby="tab-docked-surfaces" hidden="until-found">
+            <div class="sc-panel-inner" id="panel-inner-docked-surfaces"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/sub-console-entry.ts"></script>
+  </body>
+</html>

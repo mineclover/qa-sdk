@@ -12,6 +12,7 @@
 - ✅ **핵심 원자 타입 SSOT 단일화**: `ExecutionMode`, `AddressContextRecord`, `MetricStatus`, `MetricValue` 및 카탈로그 타입을 `@qa-sdk/core` 단일 진실 공급원으로 통합(`demo-snapshot`, `spec-core`, `convergence`, `dkg` 반영; 무의존성 `browser-codec` 및 이질 도메인 `QualityGate`는 의도적 독립 유지).
 - ✅ **핵심 개념 3축 스펙 정립**: 식별자·해시 계층([identity-hierarchy.spec.md](./docs/specs/system/identity-hierarchy.spec.md)), 7종 그래프 소유권 지도([graph-taxonomy.spec.md](./docs/specs/system/graph-taxonomy.spec.md)), 5단계 검증 생명주기·`ConstraintDef` 분리([verification-rule-lifecycle.spec.md](./docs/specs/system/verification-rule-lifecycle.spec.md)) 문서화 및 `def validate` 통과.
 - ✅ **8개 핵심 스펙 `approved` 승격 & `TD-005`/`TD-006` 로드맵 확정**: 핵심 경계/용어/토폴로지/개념/통합 가이드 8종 `lifecycle: approved` 승격, `@qa-sdk/core` `DkgConstraintDef` 별칭 내보내기, 11개 `packages/*` 웹 UI → `@qa-sdk/viz-web` Sub-Console 통합 지도([control-plane-surface-consolidation.spec.md](./docs/specs/system/control-plane-surface-consolidation.spec.md)) 확정.
+- ✅ **`TD-006` Phase 1 완료 (`@qa-sdk/viz-web` Sub-Console 호스트)**: `@qa-sdk/viz-web`이 `@qa-sdk/evidence-flow-bridge`와 연결되어 `sub-console.html`, `drilldown.ts`(`drillDownRefs` 쿼리 라우팅·지문 불일치 fail-closed), 라이브 `artifact-gateway` 봉투 동기화 뷰 제공.
 
 ### 기존 완료 이력 (2026-06-04 ~ 06-17)
 - ✅ **PRD US-006~012 완료**: `tasks/prd-rlsc-screen-analysis-perspective-packages.json` 상의 당시 acceptance가 통과(`passes: true`)되었다. 이후 구현 소유권은 `pnpm-mcp`로 이동했으며, 현재 qa-sdk에는 `rlsc-analysis` public submodule과 `visbug-bridge` 통합만 유지한다. 현행 사용법은 `docs/guides/rlsc-usage-demo.md`를 따른다.
@@ -40,4 +41,4 @@
 - **[TD-003] 아키텍처 계층 정합성 개선** ✅ (2026-06-17): `arch:check` 9건 → 0건. `demo-dkg-config` / `dkg-enrichment` 분리, classifier 정정, spec-core convergence barrel 제거.
 - **[TD-004] `packages/core/src/meta-semantic/` 동결 및 분리**: 0-consumer 실험 모듈(`meta-semantic/`)의 Cluster E 또는 별도 패키지 분리 여부 결정 및 신규 의존 금지 유지.
 - **[TD-005] `PipeGraph`(`@qa-sdk/core` `pipe-spec.ts`) vs `SpecGraph`(`@qa-sdk/core` `graph.ts`) vs `GraphDocument`(`evidence-flow`) 장기 역할 수렴**: 정적 정책·`@register` 흐름은 `GraphDocument`(Cluster A)로 일원화하고 `PipeGraph`와 `SpecGraph` 간 역할/브릿지 정리.
-- **[TD-006] 11개 웹·UI 패키지(`packages/*`) 관제 표면 통합**: `evidence-flow` Portal 상위 관제 + `@qa-sdk/viz-web` Sub-Console 호스트 기반 5개 운영 콘솔 도킹 및 데모 4종 격리 유지 ([control-plane-surface-consolidation.spec.md](./docs/specs/system/control-plane-surface-consolidation.spec.md)).
+- **[TD-006] 11개 웹·UI 패키지(`packages/*`) 관제 표면 통합 (Phase 1 완료, Phase 2–3 잔여)**: Phase 1(`@qa-sdk/viz-web` `sub-console.html` 호스트) 완료. Phase 2(`registry-ui`, `docs-explorer`) 및 Phase 3(`operational-ontology-web`, `authorization-monitor-web`, `taxonomy-web`) 탭 도킹 잔여 ([control-plane-surface-consolidation.spec.md](./docs/specs/system/control-plane-surface-consolidation.spec.md)).
