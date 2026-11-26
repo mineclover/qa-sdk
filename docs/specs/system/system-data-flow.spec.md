@@ -95,7 +95,7 @@ TaskQueue.process(reconstructionTask) 또는 inline processPendingPhaseTwo()
   → [선택] convergence-pipeline notifyCompletion — 후속 관측 파이프라인 알림
 ```
 
-transition matching과 convergence notification 실패는 verdict를 차단하지 않는다(에러 격리). Phase 2에서 생성된 verdict는 insights API로 조회 가능하며, 외부 교차 추적 readback은 `resolveVerdictEvidencePin()` / `resolveGateRunEvidencePin()`으로 exact revision 및 SHA-256 digest를 무폴백 검증한다.
+transition matching과 convergence notification 실패는 verdict를 차단하지 않는다(에러 격리). Phase 2에서 생성된 verdict는 insights API로 조회 가능하며, 외부 교차 추적 readback은 `resolveVerdictEvidencePin()` / `resolveGateRunEvidencePin()`으로 exact revision 및 SHA-256 digest를 무폴백 검증한다. `evidence-flow` 적합성 대조가 필요한 경우 [evidence-flow-observation-bridge](./evidence-flow-observation-bridge.spec.md) 계약에 따라 `ProtocolEnvelope(runtime.observation)`으로 투영한다.
 
 ## 5단계: 시각화
 

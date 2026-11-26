@@ -41,6 +41,10 @@ def:
       type: refs
     - target: federated-architecture-governance
       type: refs
+    - target: evidence-flow-interop-boundary
+      type: refs
+    - target: control-plane-terminology
+      type: refs
 sources:
   - scripts/design-usefulness-audit.mjs
   - scripts/package-surfaces.mjs
@@ -76,6 +80,8 @@ sources:
 | [design-usefulness-audit](./design-usefulness-audit.rule.md) | 실행 증거 없는 설계 문서/패키지를 keep/prove/quarantine/remove로 판정하는 감사 규칙 |
 | [package-surface-separation](./package-surface-separation.rule.md) | package surface를 coordinate kernel, observability runtime, definition catalog, decision evidence, spec analysis, governance tooling, taxonomy, profile, operational ontology, authorization, motion, simulation, visual analysis, verification, demo, quarantine으로 분리하는 승격/격리 규칙 |
 | [federated-architecture-governance](./federated-architecture-governance.rule.md) | 원본 업무 시스템을 재구현하지 않고 식별자·mapping·관계·변경 증거를 관리하는 중간 연결 시스템의 책임 분리 |
+| [evidence-flow-interop-boundary](./evidence-flow-interop-boundary.rule.md) | `evidence-flow` 정적 선언·의무 검증과 `qa-sdk` 런타임 관측·좌표/Exact-Pin 사이의 책임 경계 및 4대 중복 해소 규칙 |
+| [control-plane-terminology](./control-plane-terminology.spec.md) | `qa-sdk ↔ evidence-flow` 통합 관제 표준 용어 규약(8대 충돌 용어 분리, 6종 식별·증거 어휘, 프로토타입 네이밍 규칙) |
 
 ---
 
