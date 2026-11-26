@@ -6,7 +6,7 @@ def:
   scope: interface
   aspect: api_contract
   depth: specification
-  lifecycle: draft
+  lifecycle: approved
   layer: operation
   tags: [cross-scope, observability, runtime]
   links:

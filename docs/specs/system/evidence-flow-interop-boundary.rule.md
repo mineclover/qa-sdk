@@ -6,7 +6,7 @@ def:
   scope: constraint
   aspect: tech_constraint
   depth: specification
-  lifecycle: draft
+  lifecycle: approved
   layer: operation
   tags: [structural, architecture, governance, cross-scope, observability]
   links:

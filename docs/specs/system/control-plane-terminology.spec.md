@@ -7,7 +7,7 @@ def:
   scope: meta
   aspect: proposal_design
   depth: overview
-  lifecycle: draft
+  lifecycle: approved
   layer: operation
   tags: [structural, convention, cross-scope, observability]
   links:

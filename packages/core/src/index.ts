@@ -37,6 +37,7 @@ export type {
   DomainDef,
   ConsumerDef,
   ConstraintDef,
+  DkgConstraintDef,
   DslBundleDef,
   IntentLinkDef,
   SkillDef,

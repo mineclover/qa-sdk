@@ -53,6 +53,8 @@ def:
       type: refs
     - target: verification-rule-lifecycle
       type: refs
+    - target: control-plane-surface-consolidation
+      type: refs
 sources:
   - scripts/design-usefulness-audit.mjs
   - scripts/package-surfaces.mjs
@@ -94,6 +96,7 @@ sources:
 | [identity-hierarchy](./identity-hierarchy.spec.md) | 6종 핵심 식별자·해시(`SourceRef`~`VerdictDigest`)의 발급 주체, 카디널리티, 권위 한계 규약 |
 | [graph-taxonomy](./graph-taxonomy.spec.md) | 생태계 7종 그래프(`GraphDocument`, `PipeGraph`, `SpecGraph`, `RuntimeGraph`, `Definition`, `DKG`, `Federation`) 소유권 및 수렴 규칙 |
 | [verification-rule-lifecycle](./verification-rule-lifecycle.spec.md) | 5단계 규칙·검증 생명주기(설계→정적→스펙→런타임→게이트) 및 `ConstraintDef` 3층 분리 규약 |
+| [control-plane-surface-consolidation](./control-plane-surface-consolidation.spec.md) | TD-005 그래프 수렴(`PipeGraph`·`SpecGraph`·`GraphDocument`) 및 TD-006 11개 웹·UI 패키지 2계층 통합 지도 |
 
 ---
 

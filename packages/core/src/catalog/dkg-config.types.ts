@@ -41,6 +41,9 @@ export interface ConstraintDef {
   readonly lifecycle: 'active' | 'deprecated';
 }
 
+/** Alias disambiguating DKG catalog invariant constraints from `PipeConstraintDef` (`types/constraint.ts`). */
+export type DkgConstraintDef = ConstraintDef;
+
 // ── DSL Bundle ────────────────────────────────────────────────
 
 export interface DslBundleDef {
