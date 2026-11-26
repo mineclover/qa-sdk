@@ -8,15 +8,14 @@
  * 순수 함수 — 부수 효과 없음.
  */
 
-export interface AxisVersionSnapshot {
-  readonly entries: readonly string[];
-  readonly capacity?: number;
-  readonly ko?: Record<string, string>;
-}
+import type {
+  AxisVersionSnapshot,
+  VersionedAxis as CoreVersionedAxis,
+} from '@qa-sdk/core';
 
-export interface VersionedAxis {
-  readonly versions: Record<string, AxisVersionSnapshot>;
-}
+export type { AxisVersionSnapshot };
+
+export type VersionedAxis = Pick<CoreVersionedAxis, 'versions'>;
 
 /** 현재 최신 버전 키를 반환한다. */
 export function latestVersionKey(axis: VersionedAxis): string {

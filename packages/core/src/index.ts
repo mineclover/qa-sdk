@@ -148,6 +148,7 @@ export type {
   PatternHealthReport,
 } from './types/event-pattern.js';
 export type { RecordKind, MetricType, SpanStatusCode, EventRecord } from './types/record.js';
+export type { ExecutionMode, AddressContextRecord } from './types/observation.js';
 export type { QaSession } from './types/session.js';
 export type {
   ScenarioSpec,

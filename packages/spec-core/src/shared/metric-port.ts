@@ -12,13 +12,6 @@ export interface MetricValue {
   readonly measuredAt?: string;
 }
 
-export interface AddressContextRecord {
-  readonly address_context: Record<string, string>;
-  readonly timestamp: string;
-  readonly log_id?: string;
-  readonly trace_id?: string;
-  readonly session_id?: string;
-  readonly event_key?: string;
-  readonly actor_id?: string;
-  readonly user_id?: string;
-}
+import type { AddressContextRecord } from '@qa-sdk/core';
+
+export type { AddressContextRecord };

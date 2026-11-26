@@ -24,30 +24,9 @@ import type {
   StaleVersionUsage,
 } from './convergence.types.js';
 
-/** 실행 모드 — 이 데이터가 왜 존재하는가 */
-export type ExecutionMode = 'live' | 'test' | 'synthetic' | 'replay';
+import type { AddressContextRecord, ExecutionMode } from '@qa-sdk/core';
 
-/** 집계 입력: EventRecord에서 추출한 주소 컨텍스트 + 식별자 */
-export interface AddressContextRecord {
-  readonly address_context: Record<string, string>;
-  readonly timestamp: string;
-  /** 이벤트 고유 ID */
-  readonly log_id?: string;
-  /** 트레이스 ID — 요청 단위 추적 */
-  readonly trace_id?: string;
-  /** 세션 ID — 사용자/테스트 세션 단위 */
-  readonly session_id?: string;
-  /** 이벤트 키 */
-  readonly event_key?: string;
-  /** 행위 주체 식별자 (패턴 분류용) */
-  readonly actor_id?: string;
-  /** 실제 서비스 유저 ID (패턴 분류용) */
-  readonly user_id?: string;
-  /** 실행 모드 — live/test/synthetic/replay */
-  readonly execution_mode?: ExecutionMode;
-  /** 실행 식별자 — 테스트 suite ID 등 */
-  readonly execution_id?: string;
-}
+export type { AddressContextRecord, ExecutionMode };
 
 /**
  * address_context 레코드 배열에서 UsageData를 집계한다.

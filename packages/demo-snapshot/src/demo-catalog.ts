@@ -13,87 +13,32 @@
  * 빌드 순서: DEMO_CATALOG_BASE (refEntries 없이) → hydrate → DEMO_CATALOG
  */
 
-// ── Layer 0: 축 (VersionedAxis) ──────────────────────────────────────────────
+import type {
+  AxisVersionSnapshot,
+  ColumnRef,
+  DimRef,
+  PrefixDef,
+  PrefixMeta,
+  PrefixVersionDef,
+  TableSchema,
+  VersionedAxis,
+} from '@qa-sdk/core';
 
-export interface AxisVersionSnapshot {
-  readonly entries: readonly string[];
-  readonly capacity?: number;
-  readonly ko?: Record<string, string>;
-}
-
-export interface VersionedAxis {
-  readonly id: string;
-  readonly name: string;
-  readonly versions: Record<string, AxisVersionSnapshot>;
-}
-
-// ── Layer 1: 차원 참조 (DimRef) ──────────────────────────────────────────────
-
-export type DimRef =
-  | { readonly kind: 'axis'; readonly axisId: string }
-  | { readonly kind: 'prefix_ref'; readonly prefixId: string }
-  | { readonly kind: 'table_ref'; readonly table: string };
-
-// ── Layer 2: Prefix ──────────────────────────────────────────────────────────
-
-export interface PrefixVersionDef {
-  readonly version: string;
-  /** 이 버전의 차원 목록 (미선언 시 PrefixDef.labels) — core PrefixVersionDef.labels와 동일 (D-8) */
-  readonly labels?: readonly string[];
-  readonly axisVersions: Record<string, string>;
-  readonly refEntries?: Record<string, { values: readonly number[]; refVersion: string }>;
-}
-
-/** prefix 자기 기술 메타데이터 */
-export interface PrefixMeta {
-  readonly category?: 'entity' | 'event' | 'relation' | 'state' | 'policy' | 'observation';
-  readonly layer?: 0 | 1 | 2 | 3;
-  readonly visualShape?: 'cube' | 'thin-bar' | 'flat-tile' | 'column' | 'sphere';
-  readonly heightRatio?: number;
-  readonly detailKind?:
-    | 'schema'
-    | 'permission'
-    | 'event-def'
-    | 'endpoint'
-    | 'flow-step'
-    | 'config'
-    | 'metric'
-    | 'generic';
-  readonly source?: { readonly module?: string; readonly file?: string };
-}
-
-export interface PrefixDef {
-  readonly id: string;
-  readonly name: string;
-  readonly description?: string;
-  readonly labels: readonly string[];
-  readonly dims: Record<string, DimRef>;
-  readonly versions: readonly PrefixVersionDef[];
-  readonly meta?: PrefixMeta;
-  /** 주소 모델 (미선언 시 "product" 기본값) */
-  readonly addressModel?: 'product' | 'sum';
-}
-
-// ── Layer 2.5: 테이블 스키마 (좌표 ↔ 관계형 양방향 연결) ─────────────────────
-
-export type ColumnRef =
-  | { readonly kind: 'scalar'; readonly type: string }
-  | { readonly kind: 'prefix_ref'; readonly prefixId: string }
-  | { readonly kind: 'table_ref'; readonly table: string }
-  | { readonly kind: 'axis_ref'; readonly axisId: string };
+export type {
+  AxisVersionSnapshot,
+  ColumnRef,
+  DimRef,
+  PrefixDef,
+  PrefixMeta,
+  PrefixVersionDef,
+  TableSchema,
+  VersionedAxis,
+};
 
 export interface TableRefSource {
   readonly prefixId: string;
   readonly dimLabel: string;
 }
-
-export interface TableSchema {
-  readonly table: string;
-  readonly columns: Record<string, ColumnRef>;
-  readonly referencedBy?: readonly TableRefSource[];
-}
-
-// ── Layer 3: 카탈로그 ────────────────────────────────────────────────────────
 
 export interface DemoCatalog {
   readonly id: string;

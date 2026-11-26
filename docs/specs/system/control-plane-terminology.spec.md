@@ -17,6 +17,8 @@ def:
       type: refs
     - target: evidence-flow-observation-bridge
       type: refs
+    - target: multi-cluster-topology
+      type: refs
     - target: core-logic-cheatsheet
       type: refs
 sources:
@@ -59,6 +61,17 @@ sources:
 | `SemanticFingerprint` | `evidence-flow` 정적 모델 의미 해시 (`sha256:...`) | UI·레이아웃 변경에 불변 |
 | `VerdictDigest` | `qa-sdk` `computeVerdictDigest()` canonical SHA-256 | 저장 판정 무결성 검증용; `stale` 시 재사용 금지 |
 | `EvidenceAssuranceLevel` | `record_verified` \| `self_reported` \| `unverified` | Exact-Pin 통과 여부에 따른 증거 신뢰 등급 |
+
+## 2.5 내부 중복 명칭 분리 규칙 ^internal-disambiguation
+
+`qa-sdk` 다중 클러스터 내부에서도 동일 단어 충돌을 피하기 위해 아래 한정어 명칭을 고정한다.
+
+| 충돌 명칭 | 채택 표준 명칭 (클러스터 / 위치별) |
+|---|---|
+| `TransitionResult` (5종) | `ObservedTransition` (`spec-transition`/`evidence-flow`), `ScopeNestingTransitionResult` (`core`), `HarnessStateTransition` (`definition-catalog`), `DkgLifecycleResult` (`dkg`), `SimServiceStateChange` (`sim-service-catalog`) |
+| `Policy` (4종) | `Dataflow Policy` (`evidence-flow`), `Authorization Policy` (`authorization-ontology`), `Decision Autoplan Rule` (`decision-flow`), `AddressRule` / `ResilienceConfig` / `ContextStopRule` (`index-meta`/`core`/`context-runtime`) |
+| `Envelope` (4종) | `ProtocolEnvelope` (`evidence-flow`), `TransmissionEnvelope` (`core`/`codec-proto`), `DocumentEnvelope` (`doc-envelope`), `EventEnvelope` (`nest-service-kit`) |
+| `Gate` (5종) | `Flow Guard` (`evidence-flow`), `Decision Gate` (`decision-flow`), `Quality Gate` (`quality-ledger`), `Address Range Filter` (`gate-service`/`index-meta`) |
 
 ## 3. 프로토타입 (UI · API · 타입) 네이밍 규칙 ^naming
 

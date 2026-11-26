@@ -5,13 +5,13 @@
  * flow-trace — address_context 기반 IntentLink/DSL invariant 검증.
  */
 
+import type { AddressContextRecord as CoreAddressContextRecord } from '@qa-sdk/core';
 import type { GraphPort } from 'spec-schema';
 import type { DslBundleNode, IntentLinkNode, ObservationNode } from '../dkg.types.js';
 
-export interface AddressContextRecord {
+export interface AddressContextRecord
+  extends Partial<Pick<CoreAddressContextRecord, 'timestamp' | 'session_id'>> {
   readonly address_context?: Readonly<Record<string, string>>;
-  readonly timestamp?: string;
-  readonly session_id?: string;
 }
 
 export interface FlowViolation {
