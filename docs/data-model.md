@@ -25,6 +25,8 @@ sources:
   - packages/core/src/ports/scenario-spec-store.port.ts
   - packages/core/src/ports/graph-store.port.ts
   - packages/core/src/ports/verdict-store.port.ts
+  - packages/core/src/evidence-pin/evidence-pin-read-view.ts
+  - packages/core/src/evidence-pin/evidence-pin-read-view.test.ts
   - packages/store/src/adapters/memory/record.adapter.test.ts
   - packages/store/src/adapters/memory/graph.adapter.test.ts
   - docs/specs/ingest/record.spec.md
@@ -269,3 +271,32 @@ StateStore (축 기반)
 | `GET /state/:ctx/:res/history` | transition instance 이력 |
 | `GET /state/:ctx/:res/at?ts=` | 시점 상태 (replay) |
 | `GET /transitions?context_id=&limit=` | context별 전이 목록 |
+
+---
+
+## 의미 추상화 소비 및 Exact-Pin 계약 (#16, #15)
+
+외부 의미 계층(Semantic Platform)의 alias/frame/pattern 참조를 QA 테스트 계약으로 소비할 때는 **단일 strict exact-pin 계보**를 따른다. 느슨한 이름·별칭·embedding 유사도 매칭이나 silent `latest` fallback을 허용하지 않으며, DB 스키마·원장 대체나 새 global trace ID를 도입하지 않는다.
+
+```text
+SemanticRef (alias / frame / pattern)
+  → ResolvedConcretePin (concreteEntityId, sourceRevision, domain binding, catalogPin)
+  → ExecutionTrace (trace_id, ScenarioSpec exact version, build/git revision)
+  → ExactVerdictPin / GateRunPin (StoredVerdict.id + readback SHA-256 digest, gateDocId/docVersion/gitSha)
+```
+
+### 불확실성 · 실패 상태 규칙
+
+- **의미 해소 차단 (`blocked` / `needs_review` / `partial` / `unknown`)**: `resolveSemanticInputPin()`은 다국어 표현이나 prompt projection 변경과 무관하게 `concreteEntityId`·`sourceRevision`·`catalogPin`이 모두 고정되지 않으면 즉시 `blocked`를 반환한다.
+- **실행 · 증거 불일치 (`stale` / `evidence-unavailable` / `unauthorized`)**: `resolveVerdictEvidencePin()`과 `resolveGateRunEvidencePin()`은 권한 확인 후 exact `ScenarioSpec` version, `StoredVerdict.id`, `VerdictReport` SHA-256 digest, `gateDocVersion`·`gitSha`를 대조하며, 삭제·변조·버전 상승 시 구판 PASS를 승격하지 않는다.
+
+### 책임 경계표
+
+| 계층 | 소유 대상 | 비소유 경계 (독립 상태) |
+| --- | --- | --- |
+| **Semantic Meaning** | 표현·프레임·재사용 패턴 정의 | 테스트 실행 판정·도메인 승인 |
+| **Test Contract** | `ScenarioSpec` version + `ResolvedConcretePin` | 의미 정본 채택 |
+| **Execution Observation** | `EventRecord`, `RuntimeGraph`, `trace_id` | NES entity 발행, OSLC baseline |
+| **Verdict / Approval** | `VerdictReport`, `QualityLedger`, `ReviewLedger` exact pin | `nesIssued`, `entityTraceVerified`, `oslcProjectionReady`, `domainApproved` (`unclaimed`) |
+
+관련 상세: [review-ledger.spec.md](./specs/review-system/review-ledger.spec.md), [wave-3-formal-verify-and-interop-seams.md](./plan/research-parts-separation/wave-3-formal-verify-and-interop-seams.md)

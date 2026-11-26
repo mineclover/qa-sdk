@@ -36,6 +36,17 @@ docker compose down -v
 - `TASK_QUEUE_ENABLED=true`면 ingest-server가 Phase 2를 BullMQ worker로 분리하고, `false`면 기존 동기 경로를 유지한다.
 - `INGEST_REGISTRY_VALIDATION_MODE=warn`이 기본값이며, 인증은 게이트웨이에서 처리한다 ([ADR-001](docs/architecture-decisions.md#adr-001-게이트웨이-레벨-인증)).
 
+## 핵심 로직 · 문서 바로가기
+
+| 문서 | 용도 |
+| --- | --- |
+| [`docs/specs/guides-system/core-logic-cheatsheet.md`](docs/specs/guides-system/core-logic-cheatsheet.md) | Fan-In 핵심 패키지 맵 · 작업별 빠른 라우팅 · 매일 쓰는 명령어 |
+| [`docs/specs/guides-system/core-math-and-pinning-guide.md`](docs/specs/guides-system/core-math-and-pinning-guide.md) | 전역 이분 매칭(`#19`) · 관계 대수/직교성(`#18`/`#20`) · 상태 모델(`#17`) · Exact-Pin(`#16`/`#15`) 사용법 |
+| [`docs/specs/guides-system/guides-system.md`](docs/specs/guides-system/guides-system.md) | 전체 개발자 가이드 루트 인덱스 |
+| [`docs/specs/guides-system/cookbook.md`](docs/specs/guides-system/cookbook.md) | 축 · entry · prefix · capacity 조작 레시피 |
+| [`docs/data-model.md`](docs/data-model.md) | 수집/저장 데이터 모델 및 4단 Exact-Pin 계보 |
+| [`docs/getting-started.md`](docs/getting-started.md) | 초기 환경 셋업 · codegen · 첫 이벤트 수집 |
+
 ## Skill Docs
 
 skill 운영 가이드와 카탈로그는 아래에서 시작한다.
@@ -105,10 +116,14 @@ packages/
   registry-server/    @qa-sdk/registry-server  서비스·이벤트 메타데이터 Registry API
 
   ── Indexing & Encoding ──
-  weighted-index/     weighted-index           n차원 가중 위치 기수법 (mixed-radix) 인코딩
+  weighted-index/     weighted-index           n차원 가중 위치 기수법 (mixed-radix) 인코딩 · 유한 상태 모델
   bit-index/          bit-index                차원별 비트 패킹 인덱스 (O(1) 추출)
   index-meta/         index-meta               메타-스키마 레지스트리 (DAG·버전·마이그레이션)
   permission-engine/  permission-engine        비트마스크 기반 권한 엔진
+
+  ── Decision & State Verification ──
+  decision-flow/      decision-flow            의사결정 좌표 · TypedRelationGraph · 분할표/직교성 검증
+  spec-transition/    spec-transition          Transition Spec DSL · 상태 전이 불변식 검증
 
   ── Service Registry ──
   registry-service/   @qa-sdk/registry-service Prefix DAG·버전 라이프사이클·DraftWorkspace 서비스
@@ -318,9 +333,10 @@ Core Event 어휘와 Payload Field Guide를 제공하는 **정적 데이터 패�
     → store: EventRecord 저장  [@qa-sdk/store]
       → engine: Trace Reconstruction  [@qa-sdk/engine]
         → engine: Spec Graph 컴파일
-          → engine: Graph Matching
+          → engine: Global Bipartite Matching (2-phase Hopcroft–Karp)
             → engine: Verdict 판정
               → store: VerdictReport 저장
+                → core: Evidence Exact-Pin Readback (선택, 무폴백 읽기 전용 검증)
 ```
 
 ---
@@ -336,6 +352,13 @@ pnpm --filter @qa-sdk/core run build
 pnpm --filter @qa-sdk/engine run build
 pnpm --filter @qa-sdk/store run build
 pnpm --filter @qa-sdk/ingest-server run build
+
+# 일상 품질 · 아키텍처 검증
+pnpm run lint
+pnpm run arch:check
+pnpm run arch:usage
+pnpm run arch:impact
+node packages/cli/dist/index.js def validate
 
 # 서버 개발 모드
 pnpm --filter @qa-sdk/registry-server run dev

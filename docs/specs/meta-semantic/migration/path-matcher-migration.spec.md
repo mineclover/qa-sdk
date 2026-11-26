@@ -14,6 +14,10 @@ def:
     - target: meta-semantic-execution-semantics
       type: traces_to
 sources:
+  - packages/engine/src/matching/candidate-graph.ts
+  - packages/engine/src/matching/bipartite-assigner.ts
+  - packages/engine/src/matching/bipartite-assigner.test.ts
+  - packages/engine/src/matching/diagnostic-selector.ts
   - packages/engine/src/matching/path-matcher-adapter.ts
   - packages/engine/src/matching/path-matcher-adapter.test.ts
 ---
@@ -45,11 +49,11 @@ sources:
 - `event_key` → `trigger.eventKey`
 - edges 없으면 순차 연결 자동 생성 (PathMatcher BFS reachability 확보)
 
-**RuntimeGraph → RunResult:**
-- event_key + version + source + record_kind 필터 후 spec step에 할당
-- constraint 통과 → `status: "ok"` ExecutedStep
-- constraint 실패 → `status: "error"` ExecutedStep (PathMatcher가 fail 판정)
-- 미매칭 → RunResult에 미포함 (PathMatcher가 missingPipes로 탐지)
+**RuntimeGraph → RunResult (4-파일 전역 할당 파이프라인, #19):**
+- `candidate-graph.ts`: `event_key` 버킷팅 + `event_version`/`source`/`record_kind` 식별 필터(`idCandidates`) + `evaluateConstraints` 평가(`validEdges`, `failedCandidates`) 분리
+- `bipartite-assigner.ts`: 2-phase 결정적 Hopcroft–Karp (Phase 1 `required` 포화 → Phase 2 `optional` 확장)로 전역 1:1 매칭
+- `diagnostic-selector.ts`: 전역 할당 완료 후 미할당 step에만 미사용 실패 후보 연결 (유효 후보 선점 차단)
+- constraint 통과 → `status: "ok"`, 실패 진단 → `status: "error"`, 미할당 → `missingPipes`
 
 **PathMatcher → MatchResult 역변환:**
 - `matchedPipes` → `step_matches[].verdict = "pass"`
@@ -59,9 +63,13 @@ sources:
 
 ## 관련 소스
 
-- `packages/engine/src/matching/path-matcher-adapter.ts` — 매칭 엔진 구현
-- `packages/engine/src/matching/path-matcher-adapter.test.ts` — 22 tests
+- `packages/engine/src/matching/candidate-graph.ts` — 후보 이분 그래프
+- `packages/engine/src/matching/bipartite-assigner.ts` — 2-phase Hopcroft–Karp 할당기
+- `packages/engine/src/matching/diagnostic-selector.ts` — 후행 실패 진단 선택기
+- `packages/engine/src/matching/path-matcher-adapter.ts` — 매칭 엔진 오케스트레이터
+- `packages/engine/src/matching/path-matcher-adapter.test.ts` — 28 tests (+ `bipartite-assigner.test.ts` 6 tests)
 
 ## 완료 이력
 
 - 2026-04-03: graph-matcher.ts 삭제, USE_PATH_MATCHER flag 제거, matchViaPathMatcher 단일 경로 확정 (0e50855)
+- 2026-11-26: 탐욕적 소비 루프를 `candidate-graph → bipartite-assigner → diagnostic-selector` 전역 이분 매칭 파이프라인으로 교체 (#19)

@@ -20,6 +20,8 @@ sources:
   - packages/ingest-server/src/routes/ingest.ts
   - packages/ingest-server/src/lib/enrich-address-context.ts
   - packages/ingest-server/src/lib/phase-two-worker.ts
+  - packages/engine/src/matching/path-matcher-adapter.ts
+  - packages/core/src/evidence-pin/evidence-pin-read-view.ts
   - packages/ingest-server/src/sdk-to-ingest.e2e.test.ts
   - packages/ingest-server/src/async-worker.e2e.test.ts
 ---
@@ -88,12 +90,12 @@ POST /v1/ingest
 ```
 TaskQueue.process(reconstructionTask) 또는 inline processPendingPhaseTwo()
   → reconstructPendingTraces() — record/trace/graph 기반 trace 재구성
-  → computePendingVerdicts() — ScenarioSpec 기반 pass/fail/pending 판정
+  → computePendingVerdicts() — matchViaPathMatcher()(2-phase Hopcroft–Karp 전역 매칭) 기반 pass/fail/pending 판정
   → [선택] transition matching — address_context decode 후 전이 위반 탐지
   → [선택] convergence-pipeline notifyCompletion — 후속 관측 파이프라인 알림
 ```
 
-transition matching과 convergence notification 실패는 verdict를 차단하지 않는다(에러 격리). Phase 2에서 생성된 verdict는 insights API로 조회 가능하다.
+transition matching과 convergence notification 실패는 verdict를 차단하지 않는다(에러 격리). Phase 2에서 생성된 verdict는 insights API로 조회 가능하며, 외부 교차 추적 readback은 `resolveVerdictEvidencePin()` / `resolveGateRunEvidencePin()`으로 exact revision 및 SHA-256 digest를 무폴백 검증한다.
 
 ## 5단계: 시각화
 

@@ -204,3 +204,10 @@ QA_ENV=prod QA_REGION=usa QA_SERVICE=payment QA_NAMESPACE=shop node app.js
 # 같은 코드. 다른 환경 변수. 다른 service 주소.
 # 권한/이벤트의 encode 결과에 env/region이 자동 포함.
 ```
+
+---
+
+## 핵심 검증 · 분석 레시피 바로가기
+
+- **가장 자주 쓰는 핵심 API · 빠른 라우팅**: [core-logic-cheatsheet.md](./core-logic-cheatsheet.md)
+- **전역 매칭(`#19`), 관계 대수/직교성(`#18`/`#20`), 상태 모델(`#17`), Exact-Pin(`#16`/`#15`)**: [core-math-and-pinning-guide.md](./core-math-and-pinning-guide.md)

@@ -18,6 +18,8 @@ sources:
   - packages/weighted-index/src/math/weighted-index.test.ts
   - packages/weighted-index/src/math/weighted-index-big.ts
   - packages/weighted-index/src/math/weighted-index-big.test.ts
+  - packages/weighted-index/src/math/finite-state-model.ts
+  - packages/weighted-index/src/math/index-boundary.test.ts
   - packages/weighted-index/src/math/calc.ts
   - packages/weighted-index/src/math/calc.test.ts
   - packages/weighted-index/src/math/validators.ts
@@ -38,6 +40,7 @@ mixed-radix 기반 좌표 인코딩의 수학적 기반. shape(차원별 크기)
 - **calc-big.ts** — BigInt 버전 순수 함수: `calcWeightsBig`, `calcAddressRangesBig`
 - **bitmask.ts** — 비트 연산: createMask/setBit/hasBit + 마스크 대수(AND/OR/overlap)
 - **pattern-lattice.ts** — CoordConstraint 패턴 간 포함 관계·lattice 연산(meet/join)
+- **finite-state-model.ts** — `WeightedIndex` 정수 주소 + `Uint32Array` bitset 유한 상태 모델 검사기 (`#17`)
 
 ## 인코딩 공식
 
@@ -89,11 +92,17 @@ hasBit(mask, candidateId);  // O(1) 검사
 
 `WeightedIndexBig`은 `shape product > 2^53`일 때 사용. 동일 알고리즘이지만 `bigint` 타입. Number 기반 대비 5~20x 느리므로 필요한 경우에만 사용.
 
+## 경계 가드 및 FiniteStateModel (#17)
+
+- **배치 경계 분리**: `WeightedIndexBig.encodeBatch`는 signed 64-bit 상한(`2^63 - 1`) 초과 시 `IndexRangeError`를 발생시킨다. `WeightedIndex.encodeBatchFlat`/`decodeBatchFlat`은 좌표·인덱스를 검증하고, 무검사 hot-path는 `encodeBatchFlatUnsafe`/`decodeBatchFlatUnsafe`로 분리한다.
+- **`checkFiniteStateModel()`**: 유한 상태 축을 `WeightedIndex` 주소로 인코딩해 `Uint32Array` bitset 도달성 탐색을 수행하며, `status: 'verified' | 'counterexample' | 'budget_exceeded'`와 제약 충족 상태 수(`validConstraintStates`), 최단 반례를 반환한다.
+
 ## 소스 위치
 
 - `packages/weighted-index/src/math/calc.ts`
 - `packages/weighted-index/src/math/weighted-index.ts`
 - `packages/weighted-index/src/math/weighted-index-big.ts`
+- `packages/weighted-index/src/math/finite-state-model.ts`
 - `packages/weighted-index/src/math/calc-big.ts`
 - `packages/weighted-index/src/math/bitmask.ts`
 - `packages/weighted-index/src/math/pattern-lattice.ts`

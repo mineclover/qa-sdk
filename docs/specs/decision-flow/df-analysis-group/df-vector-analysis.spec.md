@@ -16,8 +16,14 @@ def:
 sources:
   - packages/decision-flow/src/comparison.ts
   - packages/decision-flow/src/core-analysis.ts
+  - packages/decision-flow/src/relation-graph.ts
+  - packages/decision-flow/src/relation-graph.test.ts
   - packages/decision-flow/src/monitor.ts
+  - packages/decision-flow/src/observation-extractor.ts
+  - packages/decision-flow/src/contingency-table.ts
   - packages/decision-flow/src/orthogonality.ts
+  - packages/decision-flow/src/orthogonality.test.ts
+  - packages/decision-flow/src/table-sampler.ts
   - packages/decision-flow/src/self-analysis.ts
   - packages/decision-flow/src/core-analysis.test.ts
   - packages/decision-flow/src/monitor.test.ts
@@ -114,3 +120,11 @@ sources:
 - `flow compare <instance-a> <instance-b>` — 두 인스턴스 pairwise 비교
 - `flow compare --gate <gate-id> --schema <schema-id>` — 특정 gate의 branch 분포
 - `flow compare --from <date> --to <date> --schema <schema-id> [--core-only]` — 시간 범위 비교
+
+## 관계 대수 및 직교성 검증 ^relation-orthogonality
+
+- **`TypedRelationGraph` (`relation-graph.ts`, `#18`)**: gate ID를 `0..n-1` 정수로 매핑하고 엣지 유형(`invalidates`/`constrains`/`enables`)별 희소 방향성, `Uint32Array` bitset 전이 폐쇄(`transitiveClosure`), `composeBoolean`, 동시 출현 행렬(`computeCoOccurrenceMatrix`, $X^\top X$)을 제공한다. `core-analysis.ts`가 이를 소비한다.
+- **분할표 · Strict 직교성 (`observation-extractor.ts`, `contingency-table.ts`, `orthogonality.ts`, `#20`)**:
+  - `buildContingencyTable()`은 구조적 금지 셀(`u_ij=0`)과 관측 0건 셀을 분리한다.
+  - `checkOrthogonality()`는 `status: 'evaluated' | 'insufficient_sample' | 'degenerate_axis'` discriminated union을 반환하며, 표본 부족(`n < 5`)·단일 범주 축(`k <= 1`)에서는 `cramersV: null`, `isOrthogonal: null`을 반환한다.
+  - 소규모 분할표 $T(r,c,u)$ 전수 열거·표본 생성(`table-sampler.ts`)은 테스트/연구 전용으로 공개 export에서 격리한다.

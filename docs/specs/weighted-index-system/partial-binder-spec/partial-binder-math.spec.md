@@ -17,6 +17,7 @@ def:
 sources:
   - packages/weighted-index/src/vocab/partial-binder.ts
   - packages/weighted-index/src/vocab/partial-binder.test.ts
+  - packages/weighted-index/src/vocab/prefix-registry.ts
   - packages/weighted-index/src/math/calc.ts
   - packages/weighted-index/src/math/calc.test.ts
 ---
@@ -76,6 +77,7 @@ address = fixedBase + remainingBase
 
 - `fixedBase`: 이미 고정된 차원들의 기여분 (`partialQueryBase(weights, fixedCoords)`)
 - `remainingBase`: 런타임에 주어지는 자유 차원들의 기여분
+- 구현상 `createBinder()`는 `PrefixCodec.resolveLabelIndex()`와 `WeightedIndex.strides`를 이용해 바인딩 시점에 `binder.baseOffset`을 1회 계산·캐시하므로, `resolve()`는 고정 차원을 재인코딩하지 않고 $O(|\text{free}|)$로 동작한다.
 
 ### 체이닝과 누적 바인딩
 
