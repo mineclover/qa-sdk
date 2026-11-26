@@ -227,8 +227,8 @@ ${memberIds.map((id) => `- \`${id}\``).join('\n')}
 ## 검증 ^consumes
 
 \`\`\`bash
-corepack pnpm --filter demo-snapshot test
-corepack pnpm --filter demo-types test
+pnpm --filter demo-snapshot test
+pnpm --filter demo-types test
 node packages/cli/dist/index.js def validate
 \`\`\`
 `;
@@ -277,8 +277,8 @@ DEMO_CATALOG이 코드 SSOT이고, 이 문서 체계는 탐색/조립/영향분�
 ## 검증 ^consumes
 
 \`\`\`bash
-corepack pnpm --filter demo-snapshot test
-corepack pnpm --filter demo-types test
+pnpm --filter demo-snapshot test
+pnpm --filter demo-types test
 node packages/cli/dist/index.js def validate
 \`\`\`
 `;

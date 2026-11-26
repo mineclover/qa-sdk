@@ -29,7 +29,7 @@ export default defineConfig({
   webServer: [
     {
       // 인메모리 스토어 + convergence pipeline (프로덕션 모드)
-      command: 'corepack pnpm --filter @qa-sdk/ingest-server exec tsx src/test-server.ts',
+      command: 'pnpm --filter @qa-sdk/ingest-server exec tsx src/test-server.ts',
       url: `${INGEST_URL}/health`,
       reuseExistingServer: !process.env['CI'],
       // convergence + SQLite 초기화가 포함되어 cold start가 15초를 넘을 수 있다.
@@ -41,7 +41,7 @@ export default defineConfig({
       },
     },
     {
-      command: 'corepack pnpm --filter @qa-sdk/viz-web exec vite --port 5210',
+      command: 'pnpm --filter @qa-sdk/viz-web exec vite --port 5210',
       url: VIZ_URL,
       reuseExistingServer: !process.env['CI'],
       timeout: 30_000,
@@ -51,7 +51,7 @@ export default defineConfig({
       },
     },
     {
-      command: 'corepack pnpm --filter @qa-sdk/roleplay-web exec vite --port 5211',
+      command: 'pnpm --filter @qa-sdk/roleplay-web exec vite --port 5211',
       url: ROLEPLAY_URL,
       reuseExistingServer: !process.env['CI'],
       timeout: 30_000,
@@ -61,14 +61,14 @@ export default defineConfig({
       },
     },
     {
-      command: 'corepack pnpm --filter @qa-sdk/shop-web start',
+      command: 'pnpm --filter @qa-sdk/shop-web start',
       url: SHOP_URL,
       reuseExistingServer: !process.env['CI'],
       timeout: 15_000,
     },
     {
       command:
-        'cd ../.. && corepack pnpm --filter @qa-sdk/cli build && node packages/cli/dist/index.js git conflicts --root . --skip-fetch --max-commits 12 --output packages/registry-ui/public/__generated__/git-conflicts.e2e.json && corepack pnpm --filter @qa-sdk/registry-ui exec vite --port 5230',
+        'cd ../.. && pnpm --filter @qa-sdk/cli build && node packages/cli/dist/index.js git conflicts --root . --skip-fetch --max-commits 12 --output packages/registry-ui/public/__generated__/git-conflicts.e2e.json && pnpm --filter @qa-sdk/registry-ui exec vite --port 5230',
       url: REGISTRY_UI_URL,
       reuseExistingServer: false,
       timeout: 40_000,

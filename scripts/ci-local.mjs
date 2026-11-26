@@ -57,7 +57,7 @@ const TEST_PACKAGES = [
 /** 목적별 핵심 흐름 (docs/proposals/swc-next-qa-sdk-optimization/07-purpose-alignment.md §5 단계 1) */
 const PURPOSES = ['F', 'P1', 'P2', 'P3', 'P4', 'P5'];
 
-const PNPM = ['corepack', 'pnpm'];
+const PNPM = ['pnpm'];
 const CLI = ['node', 'packages/cli/dist/index.js'];
 
 /** TEST_PACKAGES 중 workspace에 없는 이름 — 틀린 이름은 테스트 없이 통과해 버린다 */

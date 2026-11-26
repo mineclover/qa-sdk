@@ -20,8 +20,8 @@ export function getFeedbackStages(
     {
       label: fullTest ? 'workspace tests' : 'API impact regression tests',
       command: fullTest
-        ? 'corepack pnpm test'
-        : 'corepack pnpm exec vitest run scripts/api-impact-analyzer.test.ts scripts/ai-feedback-loop.test.ts',
+        ? 'pnpm test'
+        : 'pnpm exec vitest run scripts/api-impact-analyzer.test.ts scripts/ai-feedback-loop.test.ts',
       successMessage: fullTest
         ? '✨ Workspace tests passed.'
         : '✨ API impact regression tests passed.',
@@ -29,31 +29,31 @@ export function getFeedbackStages(
     },
     {
       label: 'lint',
-      command: 'corepack pnpm run lint',
+      command: 'pnpm run lint',
       successMessage: '✨ Lint passed.',
       failureMessage: '❌ Lint failed. Fix syntax errors first.',
     },
     {
       label: 'architectural boundaries',
-      command: 'corepack pnpm exec tsx scripts/check-dependency-boundaries.ts',
+      command: 'pnpm exec tsx scripts/check-dependency-boundaries.ts',
       successMessage: '✨ Tier boundaries intact.',
       failureMessage: '❌ Architectural violations detected. Review the report.',
     },
     {
       label: 'API impact gate',
-      command: 'corepack pnpm exec tsx scripts/api-impact-analyzer.ts --strict',
+      command: 'pnpm exec tsx scripts/api-impact-analyzer.ts --strict',
       successMessage: '✨ API impact gate passed.',
       failureMessage: '❌ Confirmed API impact requires review or a baseline update.',
     },
     {
       label: 'analysis accuracy',
-      command: 'corepack pnpm run arch:verify',
+      command: 'pnpm run arch:verify',
       successMessage: '✨ Analysis accuracy checks passed.',
       failureMessage: '❌ Analysis accuracy verification failed.',
     },
     {
       label: 'API impact baseline',
-      command: 'corepack pnpm run arch:impact:baseline',
+      command: 'pnpm run arch:impact:baseline',
       successMessage: '✨ API impact baseline passed.',
       failureMessage: '❌ API impact baseline failed.',
     },

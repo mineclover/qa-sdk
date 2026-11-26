@@ -51,8 +51,7 @@ function main(args) {
   assertPlatformWorkspace(platformRoot);
 
   if (shouldBuild) {
-    const buildStatus = run('corepack', [
-      'pnpm',
+    const buildStatus = run('pnpm', [
       '--dir',
       platformRoot,
       '--filter',
@@ -64,7 +63,7 @@ function main(args) {
   }
 
   if (commandArgs.length === 0) {
-    console.error('Usage: corepack pnpm platform:workspace [--build] -- def <command> [options]');
+    console.error('Usage: pnpm platform:workspace [--build] -- def <command> [options]');
     return 1;
   }
 
@@ -72,7 +71,7 @@ function main(args) {
   if (!existsSync(adapterCli)) {
     console.error(
       `workspace adapter build not found: ${adapterCli}\n` +
-        'Run: corepack pnpm platform:workspace:build',
+        'Run: pnpm platform:workspace:build',
     );
     return 1;
   }
@@ -81,7 +80,7 @@ function main(args) {
   if (!existsSync(qaCli)) {
     console.error(
       'qa-sdk CLI build not found: packages/cli/dist/index.js\n' +
-        'Run: corepack pnpm --filter @qa-sdk/cli build',
+        'Run: pnpm --filter @qa-sdk/cli build',
     );
     return 1;
   }

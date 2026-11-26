@@ -58,7 +58,8 @@ export const DEFAULT_VERIFICATION_SUITES: readonly VerificationSuite[] = [
 ];
 
 function executeSuite(suite: VerificationSuite, rootDir: string): VerificationSuiteResult {
-  return spawnSync('corepack', suite.command, {
+  const [command, ...args] = suite.command[0] === 'pnpm' ? suite.command : ['pnpm', ...suite.command];
+  return spawnSync(command, args, {
     cwd: resolve(rootDir, suite.cwd),
     stdio: 'inherit',
   });

@@ -72,7 +72,7 @@ if (files.length === 0) {
   process.exit(0);
 }
 
-const command = process.platform === 'win32' ? 'corepack.cmd' : 'corepack';
+const command = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 const chunkSize = 200;
 let failed = false;
 
@@ -88,7 +88,7 @@ for (let offset = 0; offset < files.length; offset += chunkSize) {
   const chunk = files.slice(offset, offset + chunkSize);
   const result = spawnSync(
     command,
-    ['pnpm', 'exec', 'oxfmt', write ? '--write' : '--check', ...chunk],
+    ['exec', 'oxfmt', write ? '--write' : '--check', ...chunk],
     {
       cwd: repoRoot,
       stdio: 'inherit',

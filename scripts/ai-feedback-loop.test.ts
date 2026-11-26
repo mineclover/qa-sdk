@@ -15,12 +15,15 @@ describe('ai feedback loop stages', () => {
     ]);
     expect(stages[0]?.command).toContain('scripts/ai-feedback-loop.test.ts');
     expect(stages[3]?.command).toContain('api-impact-analyzer.ts --strict');
+    for (const stage of stages) {
+      expect(stage.command).not.toContain('corepack');
+    }
   });
 
   it('exposes the full workspace test mode explicitly', () => {
     expect(getFeedbackStages(true)[0]).toMatchObject({
       label: 'workspace tests',
-      command: 'corepack pnpm test',
+      command: 'pnpm test',
     });
   });
 });

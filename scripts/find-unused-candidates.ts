@@ -8,8 +8,8 @@ import { execFileSync } from 'node:child_process';
  */
 
 const output = execFileSync(
-  'corepack',
-  ['pnpm', 'exec', 'tsx', 'scripts/analyze-package-usage.ts', ...process.argv.slice(2)],
+  'pnpm',
+  ['exec', 'tsx', 'scripts/analyze-package-usage.ts', ...process.argv.slice(2)],
   {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],

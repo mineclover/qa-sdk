@@ -4,9 +4,6 @@ import { basename } from 'node:path';
 import chalk from 'chalk';
 import { SURFACES } from './package-surfaces.mjs';
 
-/** 실행 명령으로서의 pnpm 토큰 — `pnpm-lock.yaml`·`pnpm-workspace.yaml` 같은 파일 이름은 제외 */
-const PNPM_COMMAND = /(?<![\w./-])pnpm(?![\w./-])/;
-
 /**
  * Analysis OS Verification Suite
  *
@@ -797,17 +794,31 @@ async function main() {
     }
   }
 
-  // 6. Verify package scripts don't bypass the pinned package manager or use external npx shims.
+  // 6. Verify package scripts & active automation align on Node 26 + pnpm 12 without corepack or npx shims.
   try {
+    const rootManifest = JSON.parse(readFileSync('package.json', 'utf-8')) as {
+      packageManager?: string;
+      engines?: { node?: string; pnpm?: string };
+    };
+    const nvmrc = existsSync('.nvmrc') ? readFileSync('.nvmrc', 'utf-8').trim() : '';
+    assert(
+      typeof rootManifest.packageManager === 'string' &&
+        /^pnpm@12\./.test(rootManifest.packageManager) &&
+        typeof rootManifest.engines?.node === 'string' &&
+        />=\s*26\b/.test(rootManifest.engines.node) &&
+        /^26\b/.test(nvmrc),
+      `Toolchain Pinning: packageManager=${rootManifest.packageManager ?? 'missing'}, engines.node=${rootManifest.engines?.node ?? 'missing'}, .nvmrc=${nvmrc || 'missing'}`,
+    );
+
     const toolchainScriptViolations = findToolchainScriptViolations(['.']);
     assert(
       toolchainScriptViolations.length === 0,
-      `Toolchain Scripts: root/workspace package scripts avoid bare pnpm/npx (${toolchainScriptViolations.slice(0, 5).join('; ') || 'ok'})`,
+      `Toolchain Scripts: root/workspace package scripts avoid corepack/npx (${toolchainScriptViolations.slice(0, 5).join('; ') || 'ok'})`,
     );
     const automationToolchainViolations = findAutomationToolchainViolations();
     assert(
       automationToolchainViolations.length === 0,
-      `Toolchain Scripts: active workflow/operator/Docker surfaces avoid bare pnpm/npx (${automationToolchainViolations.slice(0, 5).join('; ') || 'ok'})`,
+      `Toolchain Scripts: active workflow/operator/Docker surfaces avoid corepack/npx (${automationToolchainViolations.slice(0, 5).join('; ') || 'ok'})`,
     );
   } catch (err) {
     console.error('Toolchain script verification failed:', err);
@@ -914,7 +925,7 @@ function findToolchainScriptViolations(roots: string[]): string[] {
       scripts?: Record<string, string>;
     };
     for (const [scriptName, command] of Object.entries(manifest.scripts ?? {})) {
-      if (usesBarePnpm(command) || usesNpx(command)) {
+      if (usesCorepack(command) || usesNpx(command)) {
         violations.push(`${path}#${scriptName}`);
       }
     }
@@ -927,9 +938,8 @@ function walkPackageJsonFiles(root: string): string[] {
   return listRepoFiles(root).filter((path) => basename(path) === 'package.json');
 }
 
-function usesBarePnpm(command: string): boolean {
-  const tokens = commandTokens(command);
-  return tokens.some((token, index) => token === 'pnpm' && tokens[index - 1] !== 'corepack');
+function usesCorepack(command: string): boolean {
+  return commandTokens(command).includes('corepack');
 }
 
 function usesNpx(command: string): boolean {
@@ -945,7 +955,15 @@ function commandTokens(command: string): string[] {
 
 function findAutomationToolchainViolations(): string[] {
   const files = [
+    '.github/workflows/bench.yml',
+    '.github/workflows/codegen-drift.yml',
+    '.github/workflows/def-verification.yml',
     '.github/workflows/visbug-bridge-e2e.yml',
+    'scripts/ai-feedback-loop.ts',
+    'scripts/check-format.mjs',
+    'scripts/ci-local.mjs',
+    'scripts/ci-core.mjs',
+    'scripts/dev-local.sh',
     'scripts/maintenance.sh',
     'scripts/setup.sh',
     'scripts/publish-local.sh',
@@ -953,12 +971,17 @@ function findAutomationToolchainViolations(): string[] {
     'scripts/serve-demo.sh',
     'scripts/find-unused-candidates.ts',
     'scripts/sim-smoke-full.ts',
+    'scripts/spec-verification-runner.ts',
+    'scripts/run-spec-platform-workspace.mjs',
     'packages/cli/scripts/run-vitest.mjs',
     'Dockerfile.gateway',
     'Dockerfile.ingest-server',
     'Dockerfile.nestjs',
     'Dockerfile.services',
     'Dockerfile.static',
+    'packages/ingest-server/Dockerfile',
+    'simulations/enterprise-pm/sim-base.Dockerfile',
+    'simulations/enterprise-pm/Dockerfile.service',
     'docker-compose.yml',
   ];
   const violations: string[] = [];
@@ -967,44 +990,23 @@ function findAutomationToolchainViolations(): string[] {
     if (!existsSync(path)) continue;
     const lines = readFileSync(path, 'utf-8').split(/\r?\n/);
     lines.forEach((line, index) => {
-      if (line.includes('npx')) {
+      const trimmed = line.trim();
+      if (
+        trimmed === '' ||
+        trimmed.startsWith('#') ||
+        trimmed.startsWith('//') ||
+        trimmed.startsWith('*')
+      ) {
+        return;
+      }
+      if (/\bnpx\b/.test(trimmed)) {
         violations.push(`${path}:${index + 1}:npx`);
       }
-      if (usesBarePnpmInAutomationLine(path, line)) {
-        violations.push(`${path}:${index + 1}:pnpm`);
+      if (/\bcorepack\b/.test(trimmed)) {
+        violations.push(`${path}:${index + 1}:corepack`);
       }
     });
   }
 
   return violations;
-}
-
-function usesBarePnpmInAutomationLine(path: string, line: string): boolean {
-  const trimmed = line.trim();
-  if (
-    trimmed === '' ||
-    trimmed.startsWith('#') ||
-    trimmed.startsWith('//') ||
-    trimmed.startsWith('*')
-  ) {
-    return false;
-  }
-  if (!PNPM_COMMAND.test(trimmed)) return false;
-  if (/\bcorepack\s+pnpm\b/.test(trimmed)) return false;
-  if (path.endsWith('sim-smoke-full.ts')) {
-    return /cmd:\s*["']pnpm["']/.test(trimmed);
-  }
-  if (path.endsWith('find-unused-candidates.ts')) {
-    return /execFileSync\(["']pnpm["']/.test(trimmed);
-  }
-  if (path.endsWith('run-vitest.mjs')) {
-    return /spawn\(["']pnpm["']/.test(trimmed);
-  }
-  if (path.startsWith('Dockerfile.')) {
-    return /\bRUN\s+pnpm\b|\b&&\s*pnpm\b|\|\|\s*pnpm\b|;\s*pnpm\b/.test(trimmed);
-  }
-  if (/docker-compose.*\.ya?ml$/.test(path)) {
-    return /^\s*pnpm\b/.test(trimmed);
-  }
-  return true;
 }

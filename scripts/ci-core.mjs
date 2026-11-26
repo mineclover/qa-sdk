@@ -45,7 +45,7 @@ const failures = [];
 for (const step of steps) {
   const label = `${step.package} ${step.command.join(' ')}`;
   process.stdout.write(`▶ ${label} … `);
-  const result = spawnSync('corepack', ['pnpm', '--filter', step.package, ...step.command], {
+  const result = spawnSync('pnpm', ['--filter', step.package, ...step.command], {
     stdio: 'inherit',
     env: { ...process.env, CI: process.env.CI ?? 'true' },
   });
