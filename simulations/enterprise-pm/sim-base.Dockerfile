@@ -9,7 +9,7 @@
 # build: docker build -f simulations/enterprise-pm/sim-base.Dockerfile -t qa-sdk/sim-base:latest .
 #   (반드시 모노레포 root에서 실행)
 
-ARG NODE_VERSION=22-alpine
+ARG NODE_VERSION=26-alpine
 
 # ── Stage 1: deps + build ──
 FROM node:${NODE_VERSION} AS builder
@@ -17,8 +17,8 @@ FROM node:${NODE_VERSION} AS builder
 # Alpine 추가 빌드 도구 (better-sqlite3 native compile)
 RUN apk add --no-cache python3 make g++ libc6-compat
 
-# pnpm 활성화
-RUN corepack enable && corepack prepare pnpm@11.28.6 --activate
+# pnpm 설치
+RUN npm install -g pnpm@12.23.0
 
 WORKDIR /app
 
@@ -62,7 +62,7 @@ FROM node:${NODE_VERSION} AS runtime
 # better-sqlite3 native runtime
 RUN apk add --no-cache libc6-compat tini wget
 
-RUN corepack enable && corepack prepare pnpm@11.28.6 --activate
+RUN npm install -g pnpm@12.23.0
 
 WORKDIR /app
 

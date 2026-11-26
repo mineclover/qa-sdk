@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.6
-ARG NODE_VERSION=22-alpine
+ARG NODE_VERSION=26-alpine
 
 # ============================================================
 # Stage 1: builder — 모노레포 전체 install + ingest-server 빌드
@@ -8,7 +8,7 @@ FROM node:${NODE_VERSION} AS builder
 WORKDIR /workspace
 
 RUN apk add --no-cache python3 make g++ libc6-compat
-RUN corepack enable && corepack prepare pnpm@11.28.6 --activate
+RUN npm install -g pnpm@12.23.0
 
 # workspace 메타 + 루트 tsconfig + lockfile (캐시 최적화)
 # tsconfig.json은 sub-package들의 "extends": "../../tsconfig.json"이 참조하므로 필수
@@ -38,7 +38,7 @@ FROM node:${NODE_VERSION} AS runtime
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat tini
-RUN corepack enable && corepack prepare pnpm@11.28.6 --activate
+RUN npm install -g pnpm@12.23.0
 
 ENV NODE_ENV=production
 ENV PORT=3200

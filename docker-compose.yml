@@ -42,7 +42,7 @@ services:
       - sh
       - -lc
       - |
-        corepack pnpm --filter @qa-sdk/store db:migrate
+        pnpm --filter @qa-sdk/store db:migrate
     restart: "no"
 
   ingest-server:

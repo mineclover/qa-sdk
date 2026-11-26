@@ -32,34 +32,34 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
 
       - name: Install monorepo dependencies
-        run: corepack pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build vendor visbug bundle
-        run: corepack pnpm --filter visbug run bundle
+        run: pnpm --filter visbug run bundle
 
       - name: Run vendor unit tests
-        run: corepack pnpm --filter visbug run test:unit
+        run: pnpm --filter visbug run test:unit
 
       - name: Build visbug-bridge
-        run: corepack pnpm --filter visbug-bridge build
+        run: pnpm --filter visbug-bridge build
 
       - name: Install Playwright chromium
-        run: corepack pnpm --filter visbug-bridge exec playwright install --with-deps chromium
+        run: pnpm --filter visbug-bridge exec playwright install --with-deps chromium
 
       - name: Run visbug-bridge unit tests
-        run: corepack pnpm --filter visbug-bridge test
+        run: pnpm --filter visbug-bridge test
 
       - name: Run visbug-bridge e2e tests
-        run: corepack pnpm --filter visbug-bridge test:e2e
+        run: pnpm --filter visbug-bridge test:e2e
 
       - name: Run extension asset smoke
-        run: xvfb-run -a corepack pnpm --filter visbug-bridge test:extension
+        run: xvfb-run -a pnpm --filter visbug-bridge test:extension
 
       - name: Upload playwright trace on failure
         if: failure()

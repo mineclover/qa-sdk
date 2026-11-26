@@ -11,10 +11,12 @@ pnpm arch:feedback
 ```
 
 ### 피드백 루프의 구성
-1.  **Lint Check**: 문법 오류 및 스타일 위반 즉시 탐지.
-2.  **Architectural Boundaries**: 5계층(Foundation → ... → Consumer) 의존성 원칙 위반 여부 검사.
-3.  **API Impact Analysis**: 수정된 파일이 어떤 OpenAPI 엔드포인트에 영향을 주며, 이를 사용하는 소비자(Scenario 등)가 어디인지 역추적.
-4.  **Package Usage Analysis**: 특정 패키지의 중요도(Fan-In) 및 미사용 여부(Dead Weight) 분석.
+1.  **API Impact Regression Tests**: `scripts/api-impact-analyzer.test.ts` 및 `scripts/ai-feedback-loop.test.ts` 검증 (`QA_FEEDBACK_FULL_TEST=1`일 때 전체 workspace `pnpm test` 실행).
+2.  **Lint Check**: `oxlint --deny-warnings packages/`로 문법 오류 및 lint 위반 탐지.
+3.  **Architectural Boundaries**: 5계층(Foundation → ... → Consumer) 의존성 원칙 위반 여부 검사 (`check-dependency-boundaries.ts`).
+4.  **API Impact Gate**: `--strict` 모드로 OpenAPI/소비자 영향도 변경 검증 (`api-impact-analyzer.ts --strict`).
+5.  **Analysis Accuracy**: `pnpm run arch:verify`로 분석 시스템 정합성 및 툴체인 규칙 검증.
+6.  **API Impact Baseline**: `pnpm run arch:impact:baseline`으로 API 영향도 베이스라인 정합성 확인.
 
 ## 🛡️ 아키텍처 원칙
 
