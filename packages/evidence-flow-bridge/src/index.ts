@@ -42,7 +42,12 @@ export type {
 
 export { bindRuntimeObservation } from './observation-binder.js';
 
-export type { GatewayPublishResult, GatewayListResult } from './gateway-client.js';
+export type {
+  ProtocolKindWire,
+  AnyProtocolEnvelopeWire,
+  GatewayPublishResult,
+  GatewayListResult,
+} from './gateway-client.js';
 
 export {
   publishProtocolEnvelopeToGateway,

@@ -10,11 +10,34 @@
 
 import type { ProtocolEnvelopeWire } from './runtime-observation-bridge.js';
 
-export type GatewayPublishResult =
+export type ProtocolKindWire =
+  | 'model.document'
+  | 'model.analysis'
+  | 'model.matrix'
+  | 'model.purpose'
+  | 'model.obligation'
+  | 'runtime.observation'
+  | 'model.conformance';
+
+export interface AnyProtocolEnvelopeWire {
+  readonly envelopeId: string;
+  readonly protocolKind: ProtocolKindWire;
+  readonly schemaVersion: number;
+  readonly semanticVersion: string;
+  readonly documentId: string;
+  readonly documentRevision: number;
+  readonly modelFingerprint: string;
+  readonly producer: string;
+  readonly payload: object;
+}
+
+export type GatewayPublishResult<
+  TEnvelope extends AnyProtocolEnvelopeWire = ProtocolEnvelopeWire,
+> =
   | {
       readonly ok: true;
       readonly status: number;
-      readonly envelope: ProtocolEnvelopeWire;
+      readonly envelope: TEnvelope;
     }
   | {
       readonly ok: false;
@@ -23,11 +46,13 @@ export type GatewayPublishResult =
       readonly message: string;
     };
 
-export type GatewayListResult =
+export type GatewayListResult<
+  TEnvelope extends AnyProtocolEnvelopeWire = ProtocolEnvelopeWire,
+> =
   | {
       readonly ok: true;
       readonly status: number;
-      readonly envelopes: readonly ProtocolEnvelopeWire[];
+      readonly envelopes: readonly TEnvelope[];
     }
   | {
       readonly ok: false;
@@ -56,16 +81,18 @@ async function parseErrorBody(
 }
 
 /**
- * `ProtocolEnvelope(runtime.observation)`을 `artifact-gateway` `POST /api/v1/protocols`로 게시한다.
+ * `ProtocolEnvelope`(`runtime.observation`, `model.conformance` 등)을 `artifact-gateway` `POST /api/v1/protocols`로 게시한다.
  */
-export async function publishProtocolEnvelopeToGateway(
+export async function publishProtocolEnvelopeToGateway<
+  TEnvelope extends AnyProtocolEnvelopeWire = ProtocolEnvelopeWire,
+>(
   gatewayBaseUrl: string,
-  envelope: ProtocolEnvelopeWire,
+  envelope: TEnvelope,
   options?: {
     readonly fetchImpl?: typeof fetch;
     readonly traceparent?: string;
   },
-): Promise<GatewayPublishResult> {
+): Promise<GatewayPublishResult<TEnvelope>> {
   const fetchFn = options?.fetchImpl ?? globalThis.fetch;
   const endpoint = `${trimTrailingSlash(gatewayBaseUrl)}/api/v1/protocols`;
   const headers: Record<string, string> = {
@@ -101,7 +128,7 @@ export async function publishProtocolEnvelopeToGateway(
     };
   }
 
-  const stored = (await response.json()) as ProtocolEnvelopeWire;
+  const stored = (await response.json()) as TEnvelope;
   return {
     ok: true,
     status: response.status,
@@ -112,7 +139,9 @@ export async function publishProtocolEnvelopeToGateway(
 /**
  * `artifact-gateway` `GET /api/v1/protocols`에서 필터링된 ProtocolEnvelope 목록을 조회한다.
  */
-export async function listProtocolEnvelopesFromGateway(
+export async function listProtocolEnvelopesFromGateway<
+  TEnvelope extends AnyProtocolEnvelopeWire = ProtocolEnvelopeWire,
+>(
   gatewayBaseUrl: string,
   filter?: {
     readonly kind?: string;
@@ -120,7 +149,7 @@ export async function listProtocolEnvelopesFromGateway(
     readonly producer?: string;
   },
   options?: { readonly fetchImpl?: typeof fetch },
-): Promise<GatewayListResult> {
+): Promise<GatewayListResult<TEnvelope>> {
   const fetchFn = options?.fetchImpl ?? globalThis.fetch;
   const url = new URL(`${trimTrailingSlash(gatewayBaseUrl)}/api/v1/protocols`);
   if (filter?.kind) url.searchParams.set('kind', filter.kind);
@@ -149,7 +178,7 @@ export async function listProtocolEnvelopesFromGateway(
     };
   }
 
-  const envelopes = (await response.json()) as readonly ProtocolEnvelopeWire[];
+  const envelopes = (await response.json()) as readonly TEnvelope[];
   return {
     ok: true,
     status: response.status,

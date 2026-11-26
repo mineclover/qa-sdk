@@ -10,6 +10,18 @@
 
 export type ExecutionMode = 'live' | 'test' | 'synthetic' | 'replay';
 
+export type MetricStatus = 'ok' | 'warning' | 'critical';
+
+export interface MetricValue {
+  readonly id: string;
+  readonly name: string;
+  readonly value: number;
+  readonly status: MetricStatus;
+  readonly detail?: string;
+  readonly target?: string;
+  readonly measuredAt?: string;
+}
+
 export interface AddressContextRecord {
   readonly address_context: Record<string, string>;
   readonly timestamp: string;

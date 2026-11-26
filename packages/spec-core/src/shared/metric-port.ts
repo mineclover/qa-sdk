@@ -1,17 +1,5 @@
-/** convergence MetricValue/MetricStatus와 구조 호환 — kernel tier 격리용 */
+/** convergence MetricValue/MetricStatus와 구조 호환 — `@qa-sdk/core` SSOT 재수출 */
 
-export type MetricStatus = 'ok' | 'warning' | 'critical';
+import type { AddressContextRecord, MetricStatus, MetricValue } from '@qa-sdk/core';
 
-export interface MetricValue {
-  readonly id: string;
-  readonly name: string;
-  readonly value: number;
-  readonly status: MetricStatus;
-  readonly detail?: string;
-  readonly target?: string;
-  readonly measuredAt?: string;
-}
-
-import type { AddressContextRecord } from '@qa-sdk/core';
-
-export type { AddressContextRecord };
+export type { AddressContextRecord, MetricStatus, MetricValue };

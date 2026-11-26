@@ -1,5 +1,9 @@
 /** Pure usage snapshot contracts shared by DKG analysis and persistence adapters. */
 
+import type { MetricStatus } from '@qa-sdk/core';
+
+export type { MetricStatus };
+
 export interface EntryUsage {
   readonly prefixId: string;
   readonly entryId: string;
@@ -52,7 +56,7 @@ export interface UsageData {
 export interface MetricValue {
   readonly id: string;
   readonly value: number;
-  readonly status: 'ok' | 'warning' | 'critical';
+  readonly status: MetricStatus;
   readonly unit?: string;
   readonly observedAt?: string;
 }

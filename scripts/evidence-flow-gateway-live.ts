@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import {
   listProtocolEnvelopesFromGateway,
   publishProtocolEnvelopeToGateway,
+  type AnyProtocolEnvelopeWire,
   type GatewayListResult,
   type GatewayPublishResult,
   type ProtocolEnvelopeWire,
@@ -22,6 +23,7 @@ import {
 import {
   runEvidenceFlowRoundtrip,
   type ControlPlaneLiveBundle,
+  type RustConformanceResult,
 } from './evidence-flow-roundtrip.ts';
 
 export const DEFAULT_ARTIFACT_GATEWAY_MAIN =
@@ -36,9 +38,13 @@ export interface LiveGatewayRoundtripResult {
   readonly gatewayUrl: string;
   readonly startedLocalGateway: boolean;
   readonly publishedEnvelopeId: string;
+  readonly publishedConformanceEnvelopeId: string;
   readonly publishResult: GatewayPublishResult;
+  readonly conformancePublishResult: GatewayPublishResult<AnyProtocolEnvelopeWire>;
   readonly listResult: GatewayListResult;
+  readonly documentListResult: GatewayListResult<AnyProtocolEnvelopeWire>;
   readonly matchedEnvelopeCount: number;
+  readonly documentProtocolKinds: readonly string[];
   readonly invalidPublishResult: GatewayPublishResult;
   readonly bundle: ControlPlaneLiveBundle;
 }
@@ -125,18 +131,72 @@ export async function startEvidenceFlowGateway(
   };
 }
 
+function buildModelConformanceEnvelope(
+  observationEnvelope: ProtocolEnvelopeWire,
+  rustConformance: RustConformanceResult,
+  caseId: string,
+): AnyProtocolEnvelopeWire {
+  const header = rustConformance.protocol_envelope;
+  return {
+    envelopeId: `conf:${observationEnvelope.payload.execution_id}:${header.documentId}`,
+    protocolKind: 'model.conformance',
+    schemaVersion: header.schemaVersion,
+    semanticVersion: header.semanticVersion,
+    documentId: header.documentId,
+    documentRevision: header.documentRevision,
+    modelFingerprint: header.modelFingerprint,
+    producer: 'evidence-flow',
+    payload: {
+      count: 1,
+      cases: [
+        {
+          case_id: caseId,
+          obligation_refs: rustConformance.obligations.map((o) => o.obligation_id),
+          implementation_ref: observationEnvelope.payload.implementation_ref,
+          test_ref: {
+            suite_name: 'evidence-flow-roundtrip',
+            test_case_name: caseId,
+          },
+          expected_model_fingerprint: header.modelFingerprint,
+          expected_model_result: {
+            expected_output_egresses: ['settled_payment'],
+            excluded_side_effect_egresses: [],
+            model_has_unresolved: false,
+            model_has_unsupported: false,
+          },
+          observed_result: observationEnvelope.payload,
+          verdict: rustConformance.verdict,
+          assurance_level: rustConformance.assurance_level,
+          limitations: [...rustConformance.limitations],
+        },
+      ],
+    },
+  };
+}
+
 /**
- * 실제 `artifact-gateway` HTTP 서버에 `ProtocolEnvelope(runtime.observation)` 게시 · 조회 · 계약 거부를 검증한다.
+ * 실제 `artifact-gateway` HTTP 서버에 `ProtocolEnvelope`(`runtime.observation` + `model.conformance`)
+ * 폐루프 게시 · 다중 조회 · 계약 거부를 실검증한다.
  */
 export async function runLiveGatewayRoundtrip(options?: {
   readonly gatewayUrl?: string;
   readonly cliPath?: string;
 }): Promise<LiveGatewayRoundtripResult> {
   const bundle = await runEvidenceFlowRoundtrip({ cliPath: options?.cliPath });
-  const passBridge = bundle.cases.verifiedPass.bridge;
+  const verifiedPass = bundle.cases.verifiedPass;
+  const passBridge = verifiedPass.bridge;
   if (passBridge.status !== 'ready') {
     throw new Error(`Expected verifiedPass bridge ready, got ${passBridge.pinStatus}`);
   }
+  if (!verifiedPass.rustConformance) {
+    throw new Error('Expected verifiedPass.rustConformance to be present');
+  }
+
+  const conformanceEnvelope = buildModelConformanceEnvelope(
+    passBridge.envelope,
+    verifiedPass.rustConformance,
+    verifiedPass.id,
+  );
 
   let gatewayHandle: LiveGatewayHandle | null = null;
   const startedLocalGateway = !options?.gatewayUrl;
@@ -149,16 +209,30 @@ export async function runLiveGatewayRoundtrip(options?: {
       traceparent,
     });
 
+    const conformancePublishResult = await publishProtocolEnvelopeToGateway<AnyProtocolEnvelopeWire>(
+      gatewayUrl,
+      conformanceEnvelope,
+      { traceparent },
+    );
+
     const listResult = await listProtocolEnvelopesFromGateway(gatewayUrl, {
       kind: 'runtime.observation',
       documentId: passBridge.envelope.documentId,
       producer: 'qa-sdk',
     });
 
+    const documentListResult = await listProtocolEnvelopesFromGateway<AnyProtocolEnvelopeWire>(
+      gatewayUrl,
+      { documentId: passBridge.envelope.documentId },
+    );
+
     const matchedEnvelopeCount = listResult.ok
       ? listResult.envelopes.filter((item) => item.envelopeId === passBridge.envelope.envelopeId)
           .length
       : 0;
+    const documentProtocolKinds = documentListResult.ok
+      ? documentListResult.envelopes.map((item) => item.protocolKind)
+      : [];
 
     // 필수 헤더 필드가 누락된 위조 봉투 → artifact-gateway가 400 contract_violation으로 거부해야 함
     const invalidEnvelope = {
@@ -174,9 +248,13 @@ export async function runLiveGatewayRoundtrip(options?: {
       gatewayUrl,
       startedLocalGateway,
       publishedEnvelopeId: passBridge.envelope.envelopeId,
+      publishedConformanceEnvelopeId: conformanceEnvelope.envelopeId,
       publishResult,
+      conformancePublishResult,
       listResult,
+      documentListResult,
       matchedEnvelopeCount,
+      documentProtocolKinds,
       invalidPublishResult,
       bundle,
     };
@@ -202,9 +280,13 @@ if (isMainEntry) {
             gatewayUrl: res.gatewayUrl,
             startedLocalGateway: res.startedLocalGateway,
             publishedEnvelopeId: res.publishedEnvelopeId,
+            publishedConformanceEnvelopeId: res.publishedConformanceEnvelopeId,
             publishOk: res.publishResult.ok,
+            conformancePublishOk: res.conformancePublishResult.ok,
             listOk: res.listResult.ok,
+            documentListOk: res.documentListResult.ok,
             matchedEnvelopeCount: res.matchedEnvelopeCount,
+            documentProtocolKinds: res.documentProtocolKinds,
             invalidPublishResult: res.invalidPublishResult,
           },
           null,

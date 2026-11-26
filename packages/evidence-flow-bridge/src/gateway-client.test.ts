@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   listProtocolEnvelopesFromGateway,
   publishProtocolEnvelopeToGateway,
+  type AnyProtocolEnvelopeWire,
 } from './gateway-client.js';
 import type { ProtocolEnvelopeWire } from './runtime-observation-bridge.js';
 
@@ -89,6 +90,58 @@ describe('gateway-client', () => {
     expect(listRes.ok).toBe(true);
     if (listRes.ok) {
       expect(listRes.envelopes).toHaveLength(1);
+    }
+  });
+
+  it('model.conformance 봉투 게시 및 다중 프로토콜 목록 조회를 지원한다', async () => {
+    const conformanceEnvelope: AnyProtocolEnvelopeWire = {
+      envelopeId: 'conf:trace-1:payment-fsm-routing',
+      protocolKind: 'model.conformance',
+      schemaVersion: 1,
+      semanticVersion: 'flow-semantics/1.0.0',
+      documentId: 'payment-fsm-routing',
+      documentRevision: 1,
+      modelFingerprint: 'sha256:fp-1',
+      producer: 'evidence-flow',
+      payload: {
+        count: 1,
+        cases: [],
+      },
+    };
+
+    const pubRes = await publishProtocolEnvelopeToGateway<AnyProtocolEnvelopeWire>(
+      'http://127.0.0.1:4180',
+      conformanceEnvelope,
+      {
+        fetchImpl: async () =>
+          new Response(JSON.stringify(conformanceEnvelope), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          }),
+      },
+    );
+    expect(pubRes.ok).toBe(true);
+    if (pubRes.ok) {
+      expect(pubRes.envelope.protocolKind).toBe('model.conformance');
+    }
+
+    const listRes = await listProtocolEnvelopesFromGateway<AnyProtocolEnvelopeWire>(
+      'http://127.0.0.1:4180',
+      { documentId: 'payment-fsm-routing' },
+      {
+        fetchImpl: async () =>
+          new Response(JSON.stringify([SAMPLE_ENVELOPE, conformanceEnvelope]), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          }),
+      },
+    );
+    expect(listRes.ok).toBe(true);
+    if (listRes.ok) {
+      expect(listRes.envelopes.map((item) => item.protocolKind)).toEqual([
+        'runtime.observation',
+        'model.conformance',
+      ]);
     }
   });
 });

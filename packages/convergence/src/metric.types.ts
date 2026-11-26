@@ -14,23 +14,14 @@
  * @layer 측정 (Measurement)
  */
 
+import type { MetricStatus, MetricValue } from '@qa-sdk/core';
 import type { AddressContextRecord } from './usage-aggregator.js';
 
 // ═══════════════════════════════════════════════════════════════
 //  Metric 정의
 // ═══════════════════════════════════════════════════════════════
 
-export type MetricStatus = 'ok' | 'warning' | 'critical';
-
-export interface MetricValue {
-  readonly id: string;
-  readonly name: string;
-  readonly value: number;
-  readonly status: MetricStatus;
-  readonly detail?: string;
-  readonly target?: string;
-  readonly measuredAt?: string;
-}
+export type { MetricStatus, MetricValue };
 
 export interface MetricThreshold {
   readonly warning: number;
