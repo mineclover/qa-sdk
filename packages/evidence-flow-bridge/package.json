@@ -1,0 +1,30 @@
+{
+  "name": "@qa-sdk/evidence-flow-bridge",
+  "version": "0.1.0",
+  "description": "Fail-closed runtime observation bridge, explicit binding spec, and HTTP gateway client for evidence-flow interoperability.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@qa-sdk/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "^5.9.3",
+    "vitest": "^1.6.1"
+  }
+}

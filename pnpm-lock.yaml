@@ -1555,6 +1555,22 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/evidence-flow-bridge:
+    dependencies:
+      '@qa-sdk/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^1.6.1
+        version: 1.6.1(@types/node@26.6.11)(happy-dom@20.8.4)(jsdom@29.1.1)(lightningcss@1.32.0)(stylus@0.64.0(supports-color@10.2.2))(supports-color@10.2.2)(terser@5.48.0)
+
   packages/facet-tests:
     dependencies:
       index-meta:
@@ -7681,9 +7697,6 @@ packages:
   '@types/mssql@9.1.11':
     resolution: {integrity: sha512-vcujgrDbDezCxNDO4KY6gjwduLYOKfrexpRUwhoysRvcXZ3+IgZ/PMYFDgh8c3cQIxZ6skAwYo+H6ibMrBWPjQ==}
 
-  '@types/node@25.9.5':
-    resolution: {integrity: sha512-OScDchr2fwuUmWdf4kZ9h7PcJiYDVInhJizG/biAq3cAvqwYktuy/TYGGdZNMtNTFUP7rnb0NU4TUdm82kt4Rg==}
-
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
@@ -12824,9 +12837,6 @@ packages:
     resolution: {integrity: sha512-fIRiVTJNcSRmXKPZtGzFQv9WRrZ3M9eoptl/teFJvjOzmpU+/K/JH6HZ8deBfb5vMEpicJcLn7JmvdknlMq7Zg==}
     hasBin: true
 
-  undici-types@7.24.6:
-    resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
-
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
@@ -16042,17 +16052,12 @@ snapshots:
 
   '@types/mssql@9.1.11(@azure/core-client@1.10.1(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
-      '@types/node': 25.9.5
+      '@types/node': 26.6.11
       tarn: 3.0.2
       tedious: 19.2.1(@azure/core-client@1.10.1(supports-color@10.2.2))(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@azure/core-client'
       - supports-color
-    optional: true
-
-  '@types/node@25.9.5':
-    dependencies:
-      undici-types: 7.24.6
     optional: true
 
   '@types/node@26.6.11':
@@ -16072,7 +16077,7 @@ snapshots:
 
   '@types/readable-stream@4.0.23':
     dependencies:
-      '@types/node': 25.9.5
+      '@types/node': 26.6.11
     optional: true
 
   '@types/resolve@1.20.2': {}
@@ -21565,7 +21570,7 @@ snapshots:
       '@azure/identity': 4.13.1(supports-color@10.2.2)
       '@azure/keyvault-keys': 4.10.0(@azure/core-client@1.10.1(supports-color@10.2.2))(supports-color@10.2.2)
       '@js-joda/core': 5.7.0
-      '@types/node': 25.9.5
+      '@types/node': 26.6.11
       bl: 6.1.6
       iconv-lite: 0.6.3
       js-md4: 0.3.2
@@ -21582,7 +21587,7 @@ snapshots:
       '@azure/identity': 4.13.1(supports-color@10.2.2)
       '@azure/keyvault-keys': 4.10.0(@azure/core-client@1.10.1(supports-color@10.2.2))(supports-color@10.2.2)
       '@js-joda/core': 5.7.0
-      '@types/node': 25.9.5
+      '@types/node': 26.6.11
       bl: 6.1.6
       iconv-lite: 0.7.2
       js-md4: 0.3.2
@@ -21819,9 +21824,6 @@ snapshots:
   uint8array-extras@1.5.0: {}
 
   ulid@2.4.0: {}
-
-  undici-types@7.24.6:
-    optional: true
 
   undici-types@8.9.0: {}
 

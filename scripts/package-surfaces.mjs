@@ -172,6 +172,12 @@ export const SURFACES = [
     packages: ['federated-connection-runtime'],
   },
   {
+    id: 'evidence-flow-bridge',
+    group: 'connection-capability',
+    verdict: 'keep-as-bridge',
+    packages: ['@qa-sdk/evidence-flow-bridge'],
+  },
+  {
     id: 'profile-contract-tooling',
     group: 'profile-capability',
     verdict: 'keep-as-contract-tool',

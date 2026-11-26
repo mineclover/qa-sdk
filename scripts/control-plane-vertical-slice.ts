@@ -11,19 +11,23 @@
 
 import { fileURLToPath } from 'node:url';
 import {
-  buildRuntimeObservationEnvelope,
   computeVerdictDigest,
-  deriveControlPlaneProjection,
   resolveSemanticInputPin,
   resolveVerdictEvidencePin,
-  type ControlPlaneProjection,
-  type ObservedTransitionWire,
   type RuntimeGraph,
-  type RuntimeObservationBridgeResult,
   type SpecGraph,
   type StoredVerdict,
   type VerdictReport,
 } from '../packages/core/dist/index.js';
+import {
+  bindRuntimeObservation,
+  buildRuntimeObservationEnvelope,
+  deriveControlPlaneProjection,
+  type ControlPlaneProjection,
+  type ObservationBindingSpec,
+  type ObservedTransitionWire,
+  type RuntimeObservationBridgeResult,
+} from '../packages/evidence-flow-bridge/dist/index.js';
 import { computeVerdict, matchViaPathMatcher } from '../packages/engine/dist/index.js';
 import {
   FlowSchemaBuilder,
@@ -299,12 +303,34 @@ export async function runPaymentFraudControlPlaneSlice(): Promise<PaymentFraudCo
   ];
 
   const transitionResult = engine.process(transitionEvents);
-  const observedTransitions: ObservedTransitionWire[] = transitionResult.instances.map((inst) => ({
-    register: 'PaymentStatus',
-    instance_id: inst.resource_id,
-    from: inst.input_snapshot.payment_status ?? 'unset',
-    to: inst.output_snapshot.payment_status ?? 'unset',
-  }));
+
+  // 4.5 명시적 ObservationBindingSpec으로 통과된 매칭 노드 & 전이 인스턴스를 관측 레코드로 바인딩
+  const bindingSpec: ObservationBindingSpec = {
+    documentId,
+    documentRevision,
+    expectedModelFingerprint,
+    scenarioId,
+    scenarioVersion,
+    inputs: [{ stepId: 'step_receive', declId: 'START.payment_request', originTag: 'TxRequest' }],
+    outputs: [
+      {
+        stepId: 'step_settle',
+        targetDecl: 'END.settled_payment',
+        observedRole: 'output',
+        observedOrigins: ['TxRequest'],
+        transformFlagField: 'transformed',
+        defaultTransformState: 'transformed',
+      },
+    ],
+    transitions: [{ axis: 'payment_status', register: 'PaymentStatus' }],
+    observedDimensions: ['control_branch', 'end_to_end_lineage', 'transitions'],
+  };
+  const boundObservation = bindRuntimeObservation(bindingSpec, {
+    runtimeGraph,
+    matchResult,
+    transitionInstances: transitionResult.instances,
+  });
+  const observedTransitions: ObservedTransitionWire[] = boundObservation.observedTransitions;
 
   // 5. Exact-Pin 증거 봉인 (#15, #16)
   const storedVerdict: StoredVerdict = {
@@ -371,17 +397,10 @@ export async function runPaymentFraudControlPlaneSlice(): Promise<PaymentFraudCo
       symbol_name: 'runPaymentPipeline',
       commit_or_digest: 'sha256:impl-pay-001',
     },
-    observedInputs: [{ decl_id: 'START.payment_request', origin_tag: 'TxRequest' }],
-    observedOutputs: [
-      {
-        target_decl: 'END.settled_payment',
-        observed_role: 'output' as const,
-        observed_origins: ['TxRequest'],
-        transform_states: { TxRequest: 'transformed' as const },
-      },
-    ],
-    observedTransitions,
-    observedDimensions: ['control_branch', 'end_to_end_lineage', 'transitions'] as const,
+    observedInputs: boundObservation.observedInputs,
+    observedOutputs: boundObservation.observedOutputs,
+    observedTransitions: boundObservation.observedTransitions,
+    observedDimensions: boundObservation.observedDimensions,
     traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
   };
 

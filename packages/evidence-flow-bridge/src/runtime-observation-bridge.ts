@@ -1,21 +1,22 @@
-// @def.boundary qa-sdk-core-system
-// @def.doc qa-sdk-core-system
+// @def.boundary evidence-flow-observation-bridge
+// @def.doc evidence-flow-observation-bridge
 
 /**
  * RuntimeObservation Bridge & Control-Plane Read-Only Projection.
  *
  * qa-sdk의 런타임 관측 · 전역 매칭 · 상태 전이 · Exact-Pin 검증 결과를
  * evidence-flow(contracts/main.tsp)의 `ProtocolEnvelope(protocolKind: "runtime.observation")`과
- * 통합 관제 뷰 모델로 fail-closed 투영한다.
+ * 2계층 통합 관제 뷰 모델(상위 evidence-flow Portal / 하위 qa-sdk Runtime Console)로
+ * fail-closed 투영한다.
  */
 
-import type { Verdict } from '../types/verdict.js';
 import type {
   ExternalAuthorityStatus,
   PinResolutionStatus,
   SemanticPinResolution,
+  Verdict,
   VerdictEvidencePinResult,
-} from './evidence-pin-read-view.js';
+} from '@qa-sdk/core';
 
 export const EVIDENCE_FLOW_SCHEMA_VERSION = 1 as const;
 export const EVIDENCE_FLOW_SEMANTICS_VERSION = 'flow-semantics/1.0.0' as const;
@@ -340,7 +341,7 @@ export function buildRuntimeObservationEnvelope(
   };
 }
 
-// ── Unified Control-Plane Read-Only Projection ───────────────
+// ── Two-Tier Control-Plane Read-Only Projection ──────────────
 
 export interface ControlPlaneProjectionInput {
   readonly dataFlowId: string;
@@ -354,6 +355,7 @@ export interface ControlPlaneProjectionInput {
   readonly bridge: RuntimeObservationBridgeResult;
   readonly conformanceVerdict?: ConformanceVerdictWire;
   readonly observedTransitions?: readonly ObservedTransitionWire[];
+  readonly gatewayUrl?: string;
   readonly decisionGovernance?: {
     readonly orthogonalityStatus: 'evaluated' | 'insufficient_sample' | 'degenerate_axis';
     readonly cramersV: number | null;
@@ -362,6 +364,12 @@ export interface ControlPlaneProjectionInput {
 }
 
 export interface ControlPlaneProjection {
+  readonly surfaceHierarchy: {
+    readonly upperControlPlane: 'evidence-flow-portal';
+    readonly subConsole: 'qa-sdk-runtime-console';
+    readonly gatewayUrl?: string;
+    readonly drillDownRefs: readonly string[];
+  };
   readonly staticContext: {
     readonly dataFlowId: string;
     readonly documentRevision: number;
@@ -387,7 +395,7 @@ export interface ControlPlaneProjection {
 }
 
 /**
- * `control-plane-terminology.spec.md` 규칙에 따라 정적 맥락, 관측 맥락, 2단 판정 배지를 분리 투영한다.
+ * 상위 `evidence-flow` Portal과 하위 `qa-sdk` Runtime Console의 2계층 관제 투영을 생성한다.
  */
 export function deriveControlPlaneProjection(
   input: ControlPlaneProjectionInput,
@@ -395,8 +403,15 @@ export function deriveControlPlaneProjection(
   const conformanceVerdict: ConformanceVerdictWire =
     input.conformanceVerdict ??
     (input.bridge.status === 'blocked' ? input.bridge.recommendedConformanceVerdict : 'not_run');
+  const evidenceRefs = input.bridge.status === 'ready' ? input.bridge.evidenceRefs : [];
 
   return {
+    surfaceHierarchy: {
+      upperControlPlane: 'evidence-flow-portal',
+      subConsole: 'qa-sdk-runtime-console',
+      ...(input.gatewayUrl ? { gatewayUrl: input.gatewayUrl } : {}),
+      drillDownRefs: evidenceRefs,
+    },
     staticContext: {
       dataFlowId: input.dataFlowId,
       documentRevision: input.documentRevision,
@@ -412,8 +427,10 @@ export function deriveControlPlaneProjection(
       assuranceCeiling: input.bridge.assuranceCeiling,
       observedTransitionCount: input.observedTransitions?.length ?? 0,
       observedDimensions:
-        input.bridge.status === 'ready' ? (input.bridge.envelope.payload.observed_dimensions ?? []) : [],
-      evidenceRefs: input.bridge.status === 'ready' ? input.bridge.evidenceRefs : [],
+        input.bridge.status === 'ready'
+          ? (input.bridge.envelope.payload.observed_dimensions ?? [])
+          : [],
+      evidenceRefs,
     },
     verdicts: {
       matchVerdict: input.matchVerdict,

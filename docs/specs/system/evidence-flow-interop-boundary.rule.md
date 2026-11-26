@@ -20,6 +20,10 @@ def:
       type: refs
 sources:
   - packages/core/src/evidence-pin/evidence-pin-read-view.ts
+  - packages/evidence-flow-bridge/src/index.ts
+  - packages/evidence-flow-bridge/src/runtime-observation-bridge.ts
+  - packages/evidence-flow-bridge/src/observation-binder.ts
+  - packages/evidence-flow-bridge/src/gateway-client.ts
   - packages/engine/src/matching/path-matcher-adapter.ts
   - packages/decision-flow/src/relation-graph.ts
   - packages/decision-flow/src/orthogonality.ts
@@ -71,10 +75,11 @@ sources:
 | DKG / Decision Graph | 어떤 설계 결정·축·제약이 서로 의존하는가? | `qa-sdk` (`dkg`, `decision-flow`) |
 | Federation Relation Graph | 외부 원본 시스템 레코드 간 매핑·전파는 어떻게 연결되는가? | `qa-sdk` (`federated-connection`) |
 
-### 4. 관제 표면 (Control Plane) 와이어 단일화
+### 4. 2계층 관제 표면 위계 (Control Plane Surface Hierarchy)
 
-- `qa-sdk` 내부에 `ProtocolEnvelope`과 별개의 신규 적합성/관측 와이어 봉투를 중복 발명하지 않는다.
-- 전체 관제 BFF 및 대시보드는 `evidence-flow:contracts/main.tsp`의 `ProtocolEnvelope` 및 `/api/v1/protocols` 게이트웨이 계약 위에서 두 시스템의 read-view를 결합한다.
+- **상위 관제 (`evidence-flow` Portal)**: Data Flow `SemanticFingerprint`, `model.obligation`·`model.conformance`, `artifact-gateway` (`/api/v1/protocols`) 와이어 타임라인을 소유한다.
+- **하위 전문 콘솔 (`qa-sdk` Runtime & Governance Sub-Console)**: 상위 Portal이 노출한 `evidenceRefs`로 드릴다운되는 Execution Trace 전역 매칭, `ObservedTransition`, Exact-Pin 해시 검증, `Decision Relation & Orthogonality` 진단 화면을 담당한다.
+- 브릿지·바인더·게이트웨이 어댑터는 최하위 `@qa-sdk/core`에 두지 않고 Tier 4 전용 `@qa-sdk/evidence-flow-bridge` 패키지에 격리한다.
 
 ## 비목표 ^non-goals
 

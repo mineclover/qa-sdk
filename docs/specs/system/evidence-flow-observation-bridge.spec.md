@@ -18,6 +18,9 @@ def:
       type: refs
 sources:
   - packages/core/src/evidence-pin/evidence-pin-read-view.ts
+  - packages/evidence-flow-bridge/src/runtime-observation-bridge.ts
+  - packages/evidence-flow-bridge/src/observation-binder.ts
+  - packages/evidence-flow-bridge/src/gateway-client.ts
   - packages/engine/src/matching/path-matcher-adapter.ts
   - packages/spec-transition/src/transition-state-model.ts
 ---
@@ -73,31 +76,12 @@ sources:
 2. **무폴백 원칙**: `stale`, 지문 불일치, `degraded`, 차원 누락 상태에서는 어떤 경우에도 `pass` 판정이나 `latest` 스냅샷 폴백을 허용하지 않는다.
 3. **외부 권위 비주장**: `EvidencePinReadView`의 `externalAuthorityStatus`(`nesIssued`, `entityTraceVerified`, `oslcProjectionReady`, `domainApproved`)는 브릿지 출력에서도 항상 `"unclaimed"`로 유지한다.
 
-## Phase B 어댑터 투영 인터페이스 (초안) ^interface
+## 브릿지 패키지 · 명시적 바인딩 · 게이트웨이 계약 ^interface
 
-Phase B 구현 시 브릿지 어댑터는 아래 순수 투영 시그니처를 따른다 (`RuntimeObservationBridge`는 외부 I/O 없이 이미 검증된 입력만 조합).
-
-```typescript
-export interface RuntimeObservationBridgeInput {
-  readonly documentId: string;
-  readonly documentRevision: number;
-  readonly schemaVersion: number;
-  readonly semanticVersion: string;
-  readonly expectedModelFingerprint: string;
-  readonly semanticPin: SemanticPinResolution;
-  readonly verdictPin: VerdictEvidencePinResult;
-  readonly traceId: string;
-  readonly executionStatus: 'completed' | 'failed' | 'degraded';
-}
-
-export type RuntimeObservationBridgeResult =
-  | { readonly status: 'ready'; readonly envelope: Record<string, unknown> }
-  | {
-      readonly status: 'blocked';
-      readonly reason: string;
-      readonly pinStatus: PinResolutionStatus | 'semantic-pin-blocked' | 'fingerprint-mismatch';
-    };
-```
+- **전용 패키지**: 구현 소유권은 `@qa-sdk/core`(Tier 1)가 아닌 `@qa-sdk/evidence-flow-bridge`(Tier 4 Bridge)가 가진다.
+- **명시적 바인딩 (`ObservationBindingSpec` / `bindRuntimeObservation`)**: `obligations` 목록을 역참조해 관측을 조립하는 동어반복을 금지한다. `ScenarioStep`/`event_key ↔ Flow decl_id/egress_id/@register`를 명시 스펙으로 선언하고, `MatchResult.step_matches`에서 `verdict === 'pass'`인 노드와 `TransitionEngine` 전이만 바인딩한다.
+- **HTTP 게이트웨이 전송 (`publishProtocolEnvelopeToGateway`)**: 검증 완료된 `ProtocolEnvelope(runtime.observation)`을 `artifact-gateway` `POST /api/v1/protocols`로 게시하고 비-2xx/계약 위반 응답은 fail-closed 오류로 반환한다.
+- **2계층 관제 투영 (`deriveControlPlaneProjection`)**: `surfaceHierarchy`에 상위 `evidence-flow-portal`, 하위 `qa-sdk-runtime-console`, `drillDownRefs`를 함께 제공한다.
 
 ## 관련 문서
 
