@@ -30,7 +30,7 @@
     "dkg": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "demo-dkg-config": "workspace:*",
     "demo-snapshot": "workspace:*",
     "dkg-store": "workspace:*",

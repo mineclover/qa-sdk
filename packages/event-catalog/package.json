@@ -22,7 +22,7 @@
     "@qa-sdk/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "typescript": "^5.9.3"
   }
 }

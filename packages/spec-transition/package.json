@@ -25,10 +25,11 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@qa-sdk/core": "workspace:*"
+    "@qa-sdk/core": "workspace:*",
+    "weighted-index": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "demo-snapshot": "workspace:*",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",

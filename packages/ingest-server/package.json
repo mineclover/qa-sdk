@@ -41,7 +41,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "@types/ws": "^8.18.1",
     "drizzle-kit": "catalog:",
     "postgres": "^3.4.0",

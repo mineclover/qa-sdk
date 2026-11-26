@@ -19,10 +19,10 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "demo": "corepack pnpm --filter visbug run bundle && corepack pnpm --filter rlsc-analysis build && tsup && http-server ../.. -p 4173 -c-1",
+    "demo": "pnpm --filter visbug run bundle && pnpm --filter rlsc-analysis build && tsup && http-server ../.. -p 4173 -c-1",
     "test": "vitest run --passWithNoTests",
     "test:e2e": "playwright test",
-    "test:extension": "corepack pnpm -C ../../vendor/projectvisbug run extension:build && playwright test -c playwright.extension.config.ts",
+    "test:extension": "pnpm -C ../../vendor/projectvisbug run extension:build && playwright test -c playwright.extension.config.ts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",
-    "@types/node": "^20.19.43",
+    "@types/node": "catalog:",
     "http-server": "^14.1.1",
     "jsdom": "^25.0.0",
     "rlsc-analysis": "workspace:*",

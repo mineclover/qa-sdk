@@ -31,7 +31,7 @@
     "weighted-index": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "demo-dkg-config": "workspace:*",
     "demo-snapshot": "workspace:*",
     "tsup": "^8.5.1",

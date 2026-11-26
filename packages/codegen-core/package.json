@@ -21,7 +21,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "test": "vitest run",
-    "typecheck": "corepack pnpm --filter spec-schema build && tsc --noEmit",
+    "typecheck": "pnpm --filter spec-schema build && tsc --noEmit",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -29,7 +29,7 @@
     "spec-schema": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vitest": "^1.6.1"

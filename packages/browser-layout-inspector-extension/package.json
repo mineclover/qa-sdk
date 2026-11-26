@@ -18,7 +18,7 @@
   "scripts": {
     "build": "tsup && cp public/manifest.json dist/manifest.json && cp public/popup.html dist/popup.html && cp public/demo.html dist/demo.html",
     "demo": "node scripts/demo-server.mjs",
-    "test:extension": "corepack pnpm run build && playwright test -c playwright.extension.config.ts",
+    "test:extension": "pnpm run build && playwright test -c playwright.extension.config.ts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },

@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build": "tsup",
-    "test": "corepack pnpm --filter spec-schema build && tsup && node scripts/smoke.test.mjs",
+    "test": "pnpm --filter spec-schema build && tsup && node scripts/smoke.test.mjs",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -27,7 +27,7 @@
     "spec-schema": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3"
   }

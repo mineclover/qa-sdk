@@ -62,7 +62,7 @@
     "@opentelemetry/sdk-trace-base": "^1.30.1",
     "@qa-sdk/sim-auth-api": "workspace:*",
     "@qa-sdk/sim-domain-slice-kit": "workspace:*",
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "fast-check": "^3.23.2",
     "tsup": "^8.5.1",
     "tsx": "^4.23.15",

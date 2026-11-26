@@ -63,7 +63,7 @@
     "@opentelemetry/sdk-trace-base": "^1.30.0",
     "@opentelemetry/sdk-trace-node": "^1.30.0",
     "@qa-sdk/spec-core": "workspace:*",
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "demo-dkg-config": "workspace:*",
     "demo-snapshot": "workspace:*",
     "dkg-enrichment": "workspace:*",

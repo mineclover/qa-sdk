@@ -17,12 +17,12 @@
     }
   },
   "scripts": {
-    "build": "corepack pnpm --filter cli-command build && tsup",
-    "dev": "corepack pnpm --filter cli-command build && tsup --watch",
-    "test": "corepack pnpm --filter cli-command build && node scripts/run-vitest.mjs --parallel",
-    "test:parallel": "corepack pnpm --filter cli-command build && node scripts/run-vitest.mjs --parallel",
-    "test:serial": "corepack pnpm --filter cli-command build && node scripts/run-vitest.mjs --serial",
-    "test:slow": "corepack pnpm --filter cli-command build && node scripts/run-vitest.mjs --slow",
+    "build": "pnpm --filter cli-command build && tsup",
+    "dev": "pnpm --filter cli-command build && tsup --watch",
+    "test": "pnpm --filter cli-command build && node scripts/run-vitest.mjs --parallel",
+    "test:parallel": "pnpm --filter cli-command build && node scripts/run-vitest.mjs --parallel",
+    "test:serial": "pnpm --filter cli-command build && node scripts/run-vitest.mjs --serial",
+    "test:slow": "pnpm --filter cli-command build && node scripts/run-vitest.mjs --slow",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "db:generate": "drizzle-kit generate"
@@ -76,7 +76,7 @@
   "devDependencies": {
     "@qa-sdk/motion-workspace-service": "workspace:*",
     "@types/better-sqlite3": "catalog:",
-    "@types/node": "^22.20.5",
+    "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
